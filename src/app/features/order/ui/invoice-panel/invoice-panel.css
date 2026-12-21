@@ -37,12 +37,16 @@ h2 {
 .unknown {
   font-weight: 690;
   font-size: clamp(2rem, 2.7vw, 2.34rem);
-  letter-spacing: -0.05em;
   line-height: 1.26;
   margin: 8px 0 12px;
 }
+.amount {
+  letter-spacing: -0.02em;
+  word-spacing: 0.1em;
+}
 .unknown {
   font-size: 1.65rem;
+  letter-spacing: -0.05em;
 }
 .details {
   display: flex;
