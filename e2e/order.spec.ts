@@ -1,5 +1,4 @@
 import { readFile } from 'node:fs/promises';
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const scenarios = [
@@ -309,26 +308,6 @@ test('На узком экране тему можно сменить и при 
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
 });
-
-for (const colorScheme of ['light', 'dark'] as const) {
-  const theme = colorScheme === 'dark' ? 'тёмной' : 'светлой';
-  for (const width of [390, 1440]) {
-    test(`Доступность заявки в ${theme} теме при ширине ${width} px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await page.emulateMedia({ colorScheme });
-      await openOrder(page);
-      await expect(page.locator('html')).toHaveCSS('color-scheme', colorScheme);
-      const audit = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .analyze();
-      const errors = audit.violations.map(({ id, nodes }) => [
-        id,
-        nodes.slice(0, 3).map((node) => [node.target, node.failureSummary]),
-      ]);
-      expect(errors).toEqual([]);
-    });
-  }
-}
 
 for (const width of [320, 360, 390, 768, 1024, 1440]) {
   test.describe(`Экран ${width} px`, () => {

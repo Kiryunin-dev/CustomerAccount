@@ -63,8 +63,6 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Kiryunin-dev/CustomerAccount'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    # Railway ждёт итог всего workflow. Сбой второго хостинга не должен блокировать Railway.
-    continue-on-error: true
     permissions:
       contents: read
     steps:
@@ -99,5 +97,3 @@ jobs:
           SITE: ${{ steps.deploy.outputs.url }}
         run: |
           curl -fsS --retry 5 --retry-all-errors --max-time 30 "${SITE%/}/health" | jq -es '.[0].status == "ready"'
-      - if: failure()
-        run: echo "::warning::Layero deployment failed. Check the layero job logs."
