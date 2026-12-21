@@ -36,17 +36,33 @@
     }
   </div>
   @if (offer.invoice; as invoice) {
-    <a
-      [href]="invoice.url"
-      [download]="invoice.number + '.pdf'"
-      class="action no-print"
-      aria-describedby="invoice-notice"
-    >
-      <svg lucideDownload [size]="19"></svg> Скачать счёт <span>PDF</span>
-    </a>
-    <p id="invoice-notice" class="text-center text-xs text-muted mt-2">
-      Учебный документ. Не для оплаты.
-    </p>
+    <div>
+      <button
+        type="button"
+        class="action no-print"
+        [disabled]="loading()"
+        [attr.aria-busy]="loading()"
+        [attr.aria-describedby]="error() ? 'invoice-error invoice-notice' : 'invoice-notice'"
+        (click)="download(invoice)"
+      >
+        @if (loading()) {
+          <svg lucideLoaderCircle class="animate-spin" [size]="19"></svg> Скачиваем…
+        } @else if (error()) {
+          <svg lucideRotateCcw [size]="18"></svg> Повторить скачивание
+        } @else {
+          <svg lucideDownload [size]="19"></svg> Скачать счёт <span>PDF</span>
+        }
+      </button>
+      <span class="sr-only" role="status">{{ loading() ? 'Скачиваем PDF-счёт' : '' }}</span>
+      @if (error(); as message) {
+        <p id="invoice-error" role="alert" class="download-error no-print">
+          <svg lucideCircleAlert [size]="16"></svg>{{ message }}
+        </p>
+      }
+      <p id="invoice-notice" class="text-center text-xs text-muted mt-2">
+        Учебный документ. Не для оплаты.
+      </p>
+    </div>
   } @else {
     <p class="action waiting">
       <svg lucideFileText [size]="18"></svg

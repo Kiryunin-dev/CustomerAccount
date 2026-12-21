@@ -23,6 +23,7 @@ section::before {
   top: 3px;
   width: 40%;
   height: 65%;
+  max-height: 160px;
   z-index: -1;
   object-fit: contain;
   object-position: center right;
@@ -71,7 +72,7 @@ h2 {
   font-weight: 570;
   letter-spacing: -0.01em;
 }
-a.action {
+button.action {
   display: flex;
   background: linear-gradient(175deg, #2968f2, #1855e4);
   color: white;
@@ -79,19 +80,38 @@ a.action {
     0 2px 3px #145cea21,
     inset 0 1px 0 #ffffff17;
 }
-a.action:hover {
+button.action:disabled {
+  background: #355eb6;
+  cursor: progress;
+}
+button.action:hover:enabled {
   background: #124cd7;
   box-shadow: 0 4px 10px #164eeb30;
 }
-a.action:active {
+button.action:active:enabled {
   background: #113db2;
 }
-a.action span {
+button.action span {
   font-size: 0.68rem;
   letter-spacing: 0.015em;
   padding: 3px 6px;
   border-radius: 5px;
   background: #ffffff30;
+}
+.download-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #fff1ef;
+  color: #982b21;
+  font-size: 0.815rem;
+  line-height: 1.4;
+}
+.download-error svg {
+  margin-top: 1px;
 }
 .waiting {
   display: flex;
@@ -158,7 +178,7 @@ a.action span {
   }
 }
 @media print {
-  a.action,
+  button.action,
   .art {
     display: none;
   }

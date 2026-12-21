@@ -9,7 +9,27 @@ const scenarios = [
   { id: 'ready', label: 'Готова', matched: 10, total: '136 826 ₽' },
 ] as const;
 
-const downloadLink = (page: Page) => page.getByRole('link', { name: /Скачать счёт/i });
+const invoicePath = '/CustomerAccount/documents/invoice-demo.pdf';
+const downloadButton = (page: Page) => page.getByRole('button', { name: /Скачать счёт/i });
+
+async function startPendingDownload(page: Page) {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  let count = 0;
+  await page.route(invoicePath, async (route) => {
+    count++;
+    await gate;
+    await route.continue();
+  });
+  const [request] = await Promise.all([
+    page.waitForRequest(invoicePath),
+    downloadButton(page).click(),
+  ]);
+  const loading = page.getByRole('button', { name: /Скачиваем/ });
+  await expect(loading).toBeDisabled();
+  await expect(loading).toHaveAttribute('aria-busy', 'true');
+  return { request, loading, release, count: () => count };
+}
 
 async function openOrder(page: Page, url = './') {
   await page.goto(url);
@@ -28,7 +48,7 @@ for (const { id, label, matched, total } of scenarios) {
     } else {
       await expect(main).not.toContainText('₽');
     }
-    await expect(downloadLink(page)).toHaveCount(id === 'partial' ? 1 : 0);
+    await expect(downloadButton(page)).toHaveCount(id === 'partial' ? 1 : 0);
   });
 }
 
@@ -43,14 +63,76 @@ test('У неподобранного тройника нет цены, в св�
   await expect(page.getByRole('main')).toContainText(/не оплачен/i);
 });
 
-test('Кнопка скачивает исходный PDF по адресу внутри проекта', async ({ page }) => {
+test('Загрузка блокирует повторное нажатие и сохраняет исходный PDF через Blob', async ({
+  page,
+}) => {
   await openOrder(page);
-  const [download] = await Promise.all([page.waitForEvent('download'), downloadLink(page).click()]);
-  expect(new URL(download.url()).pathname).toBe('/CustomerAccount/documents/invoice-demo.pdf');
+  const pending = await startPendingDownload(page);
+  expect(pending.request.method()).toBe('GET');
+  expect(['fetch', 'xhr']).toContain(pending.request.resourceType());
+  await pending.loading.click({ force: true });
+  const saved = page.waitForEvent('download');
+  pending.release();
+  const download = await saved;
+  expect(pending.count()).toBe(1);
+  expect(new URL(download.url()).protocol).toBe('blob:');
+  expect(download.suggestedFilename()).toBe('DEMO-853933.pdf');
   const expected = await readFile('public/documents/invoice-demo.pdf');
   const actual = await readFile(await download.path());
   expect(actual.subarray(0, 5).toString()).toBe('%PDF-');
   expect(actual.equals(expected)).toBe(true);
+  await expect(downloadButton(page)).toBeEnabled();
+});
+
+for (const [problem, response, message] of [
+  ['нет сети', null, 'Проверьте подключение'],
+  ['HTTP 404', { status: 404 }, 'Файл счёта не найден'],
+  ['HTTP 503', { status: 503 }, 'Не удалось скачать счёт'],
+  [
+    'HTML вместо PDF',
+    { status: 200, contentType: 'application/pdf', body: '<html>Not a PDF</html>' },
+    'пустой или неполный PDF',
+  ],
+] as const) {
+  test(`Повтор скачивания после ошибки — ${problem}`, async ({ page }) => {
+    await openOrder(page);
+    await page.route(
+      invoicePath,
+      (route) => (response ? route.fulfill(response) : route.abort('internetdisconnected')),
+      { times: 1 },
+    );
+    const downloads: string[] = [];
+    page.on('download', (file) => downloads.push(file.suggestedFilename()));
+    await downloadButton(page).click();
+    const alert = page.getByRole('alert');
+    await expect(alert).toBeVisible();
+    await expect(alert).toContainText(message);
+    expect(downloads).toEqual([]);
+    await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: /Повторить скачивание/ }).click(),
+    ]);
+    await expect(alert).toBeHidden();
+    await expect(downloadButton(page)).toBeEnabled();
+    expect(downloads).toEqual(['DEMO-853933.pdf']);
+  });
+}
+
+test('При смене сценария запрос старого счёта отменяется без ошибки', async ({ page }) => {
+  await openOrder(page);
+  const downloads: string[] = [];
+  page.on('download', (file) => downloads.push(file.suggestedFilename()));
+  const pending = await startPendingDownload(page);
+  const cancelled = page.waitForEvent('requestfailed', (request) => request === pending.request);
+  await page.getByRole('button', { name: 'Демо-сценарий' }).click();
+  await page.getByRole('button', { name: 'Готова', exact: true }).click();
+  await expect(page.getByText('Счёт готовится')).toBeVisible();
+  pending.release();
+  await cancelled;
+  await page.goBack();
+  await expect(downloadButton(page)).toBeEnabled();
+  await expect(page.getByRole('alert')).toBeHidden();
+  expect(downloads).toEqual([]);
 });
 
 test('Смена сценария обновляет URL, сумму и счёт, работает история браузера', async ({ page }) => {
@@ -59,12 +141,12 @@ test('Смена сценария обновляет URL, сумму и счёт
   await page.getByRole('button', { name: 'Готова', exact: true }).click();
   await expect(page).toHaveURL(/[?&]scenario=ready(?:&|$)/);
   await expect(page.getByRole('main')).toContainText('136 826 ₽');
-  await expect(downloadLink(page)).toHaveCount(0);
+  await expect(downloadButton(page)).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole('main')).toContainText('136 826 ₽');
   await page.goBack();
   await expect(page.getByRole('main')).toContainText('131 786 ₽');
-  await expect(downloadLink(page)).toBeVisible();
+  await expect(downloadButton(page)).toBeVisible();
 });
 
 test('Реквизиты открываются с клавиатуры, начальные нули ИНН и КПП сохранены', async ({ page }) => {
@@ -92,7 +174,7 @@ test('Поиск и фильтры меняют список, но сохран�
   await expect(search).toHaveValue('');
   await expect(rows).toHaveCount(1);
   await expect(rows).toContainText('Ожидает подбора');
-  await expect(downloadLink(page)).toBeVisible();
+  await expect(downloadButton(page)).toBeVisible();
   await expect(page.getByRole('main')).toContainText('131 786 ₽');
   await search.fill('несуществующий товар');
   await expect(page.getByText('Товары не найдены')).toBeVisible();
@@ -111,7 +193,7 @@ test('Сценарий сбрасывает поиск и фильтр, неиз
   page,
 }) => {
   await openOrder(page, '?scenario=other');
-  await expect(downloadLink(page)).toBeVisible();
+  await expect(downloadButton(page)).toBeVisible();
   await page.getByRole('button', { name: /В подборе/ }).click();
   await page.getByRole('searchbox').fill('тройник');
   await page.getByRole('button', { name: 'Демо-сценарий' }).click();
@@ -149,7 +231,7 @@ for (const width of [320, 360, 390, 768, 1024, 1440]) {
       await expect(row).toContainText('Труба НПВХ для наружной канализации SN4 Ду110, 3 м');
       await expect(row).toContainText('Труба ПВХ Sinikon DN110×3,2 SN4, 3000 мм');
       await expect(row).toContainText('16 304 ₽');
-      await expect(downloadLink(page)).toBeVisible();
+      await expect(downloadButton(page)).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         width,
       );
