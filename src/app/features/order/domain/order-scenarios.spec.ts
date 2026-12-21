@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import source from '../data-access/order.json';
+import source from '../../../../../server/data/order.json';
 import { resolveScenario, summarizeItems, type ScenarioId } from './order';
 import { applyScenario } from './order-scenarios';
 import { mapOrder } from './order.mapper';

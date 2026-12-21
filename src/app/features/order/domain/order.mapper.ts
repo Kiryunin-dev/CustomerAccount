@@ -1,8 +1,33 @@
-import type source from '../data-access/order.json';
-import { asPending, summarizeItems, type Order, type OrderItem } from './order';
+import {
+  asPending,
+  summarizeItems,
+  type Order,
+  type OrderItem,
+  type Payer,
+  type RequestedItem,
+} from './order';
 
-export type OrderPayload = typeof source;
-type SourceItem = OrderPayload['items'][number];
+// В ответе API поля предложения могут быть пустыми, пока товар подбирают.
+interface SourceItem extends RequestedItem {
+  status: string;
+  supplierName: string | null;
+  supplierSku: string | null;
+  unitPriceKopecks: number | null;
+  lineTotalKopecks: number | null;
+  shippingEta: string | null;
+}
+
+export interface OrderPayload {
+  number: string;
+  currency: string;
+  processedCount: number;
+  totalCount: number;
+  totalKopecks: number;
+  paymentStatus: string;
+  payer: Payer;
+  invoice: { number: string; url: string };
+  items: SourceItem[];
+}
 
 function isText(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;

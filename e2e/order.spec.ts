@@ -9,10 +9,7 @@ const scenarios = [
   { id: 'ready', label: 'Готова', matched: 10, total: '136 826 ₽' },
 ] as const;
 
-const invoicePath =
-  process.env['TEST_API'] === '1'
-    ? '/api/orders/853933/invoice/pdf'
-    : './documents/invoice-demo.pdf';
+const invoicePath = '/api/orders/853933/invoice/pdf';
 const downloadButton = (page: Page) => page.getByRole('button', { name: /Скачать счёт/i });
 
 async function startPendingDownload(page: Page) {
@@ -80,7 +77,7 @@ test('Загрузка блокирует повторное нажатие и �
   expect(pending.count()).toBe(1);
   expect(new URL(download.url()).protocol).toBe('blob:');
   expect(download.suggestedFilename()).toBe('DEMO-853933.pdf');
-  const expected = await readFile('public/documents/invoice-demo.pdf');
+  const expected = await readFile('server/data/invoice-demo.pdf');
   const actual = await readFile(await download.path());
   expect(actual.subarray(0, 5).toString()).toBe('%PDF-');
   expect(actual.equals(expected)).toBe(true);

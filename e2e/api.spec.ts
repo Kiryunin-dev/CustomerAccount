@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import order from '../src/app/features/order/data-access/order.json';
+import order from '../server/data/order.json';
 
 const orderPath = '/api/orders/853933';
 const invoicePath = `${orderPath}/invoice/pdf`;
-const readInvoice = () => readFile('public/documents/invoice-demo.pdf');
+const readInvoice = () => readFile('server/data/invoice-demo.pdf');
 
 test('Сервер готов и возвращает исходную заявку со ссылкой на API счёта', async ({ request }) => {
   expect((await request.get('/health')).status()).toBe(200);
@@ -64,7 +64,24 @@ test('Неизвестная заявка и её счёт возвращают 
     expect(response.headers()['content-type']).toContain('application/problem+json');
     expect(await response.json()).toMatchObject({ status: 404 });
   }
-  expect((await request.get('/documents/invoice-demo.pdf')).status()).toBe(404);
+  for (const path of [
+    '/documents/invoice-demo.pdf',
+    '/data/invoice-demo.pdf',
+    '/data/order.json',
+  ]) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+});
+
+test('Заявка с посторонней ссылкой на PDF не даёт скачать счёт', async ({ page }) => {
+  await page.route(orderPath, (route) =>
+    route.fulfill({
+      json: { ...order, invoice: { ...order.invoice, url: '/documents/invoice-demo.pdf' } },
+    }),
+  );
+  await page.goto('./');
+  await expect(page.getByRole('alert')).toContainText('Не удалось загрузить заявку');
+  await expect(page.getByRole('button', { name: /Скачать счёт/ })).toHaveCount(0);
 });
 
 test('Смена сценария и возврат назад не запрашивают заявку повторно', async ({ page }) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import source from '../data-access/order.json';
+import source from '../../../../../server/data/order.json';
 import { mapOrder } from './order.mapper';
 
 describe('Проверка данных заявки', () => {
@@ -34,5 +34,10 @@ describe('Проверка данных заявки', () => {
 
   it('отклоняет неизвестный статус оплаты', () => {
     expect(() => mapOrder({ ...source, paymentStatus: 'unknown' })).toThrow(/статус оплаты/);
+  });
+
+  it('отклоняет счёт без ссылки на PDF', () => {
+    const invoice = { ...source.invoice, url: '' };
+    expect(() => mapOrder({ ...source, invoice })).toThrow(/Некорректные данные заявки/);
   });
 });

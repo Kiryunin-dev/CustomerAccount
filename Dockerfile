@@ -5,15 +5,13 @@ RUN npm ci --no-audit --no-fund
 COPY angular.json .postcssrc.json tsconfig.json tsconfig.app.json ./
 COPY src/ src/
 COPY public/ public/
-RUN CI=true NG_BUILD_MAX_WORKERS=2 npm run build:api
+RUN CI=true NG_BUILD_MAX_WORKERS=2 npm run build
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0-noble AS server
 WORKDIR /src
 COPY server/CustomerAccount.Api.csproj server/
 RUN dotnet restore server/CustomerAccount.Api.csproj
 COPY server/ server/
-COPY src/app/features/order/data-access/order.json src/app/features/order/data-access/
-COPY public/documents/invoice-demo.pdf public/documents/
 RUN dotnet publish server/CustomerAccount.Api.csproj --no-restore -c Release -o /publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble

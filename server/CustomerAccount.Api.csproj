@@ -8,9 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="../src/app/features/order/data-access/order.json"
-             Link="data/order.json" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="../public/documents/invoice-demo.pdf"
-             Link="data/invoice-demo.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Update="data/order.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="data/invoice-demo.pdf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

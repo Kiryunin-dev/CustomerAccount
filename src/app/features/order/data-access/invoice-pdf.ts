@@ -1,6 +1,6 @@
 export class InvalidInvoicePdf extends Error {}
 
-// Статический хостинг может вернуть страницу ошибки с HTTP 200.
+// Прокси может вернуть страницу ошибки с HTTP 200.
 // Читаем только границы файла, не декодируя весь документ как текст.
 export async function validateInvoicePdf(file: Blob | null): Promise<Blob> {
   if (!file?.size) {

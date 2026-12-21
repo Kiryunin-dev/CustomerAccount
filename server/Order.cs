@@ -28,7 +28,7 @@ internal sealed record Order(
     string Number, string PaymentStatus, int ProcessedCount, int TotalCount, string Currency,
     long TotalKopecks, Payer Payer, Invoice Invoice, OrderItem[] Items, string ProcessingNote)
 {
-    // У обеих сборок один источник. Ошибка в данных должна обнаружиться до публикации счёта.
+    // Проверяем заявку при старте, до первого запроса на скачивание счёта.
     public static async Task<Order> LoadAsync(string path)
     {
         await using var stream = File.OpenRead(path);

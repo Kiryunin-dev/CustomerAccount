@@ -21,5 +21,4 @@ export default ts.config(
     ignores: ['src/index.html'],
     extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
   },
-  { files: ['scripts/*.mjs'], rules: { ...js.configs.recommended.rules, 'no-undef': 'off' } },
 );

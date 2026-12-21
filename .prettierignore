@@ -9,4 +9,4 @@ server/obj
 playwright-report
 test-results
 coverage
-src/app/features/order/data-access/order.json
+server/data/order.json

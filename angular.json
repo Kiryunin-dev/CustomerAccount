@@ -27,21 +27,13 @@
               ],
               "outputHashing": "all"
             },
-            "api": {
-              "assets": [{ "glob": "**/*", "input": "public", "ignore": ["documents/**"] }],
-              "fileReplacements": [
-                {
-                  "replace": "src/app/features/order/data-access/load-order.ts",
-                  "with": "src/app/features/order/data-access/load-order.api.ts"
-                }
-              ]
-            },
             "development": { "optimization": false, "extractLicenses": false, "sourceMap": true }
           },
           "defaultConfiguration": "production"
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": { "proxyConfig": "proxy.conf.json" },
           "configurations": {
             "production": { "buildTarget": "customer-account:build:production" },
             "development": { "buildTarget": "customer-account:build:development" }
