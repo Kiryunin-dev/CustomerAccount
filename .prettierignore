@@ -1,0 +1,10 @@
+node_modules
+dist
+.angular
+package-lock.json
+PLAN.md
+.local
+playwright-report
+test-results
+coverage
+src/app/features/order/data-access/order.json

@@ -1,0 +1,181 @@
+header {
+  background: white;
+  border-bottom: 1px solid var(--color-rule);
+}
+.shell {
+  min-height: 74px;
+}
+.brand {
+  font-weight: 760;
+  font-size: 1.35rem;
+  letter-spacing: -0.052em;
+}
+.subtitle {
+  border-left: 1px solid #dfe4eb;
+  margin-left: 21px;
+  padding-left: 21px;
+  color: var(--color-muted);
+  font-weight: 470;
+  line-height: 24px;
+}
+.buyer {
+  font-weight: 560;
+  border-radius: 9px;
+  font-size: 0.86rem;
+}
+.buyer:hover {
+  color: var(--color-brand);
+}
+.buyer-name {
+  text-align: left;
+  line-height: 1.35;
+}
+.buyer-name span {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 450;
+  color: var(--color-muted);
+}
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #e8efff;
+  color: var(--color-brand);
+  display: inline-grid;
+  place-items: center;
+}
+.switcher {
+  padding-right: 23px;
+  border-right: 1px solid var(--color-rule);
+}
+.switcher .outline-button {
+  font-weight: 500;
+  min-height: 36px;
+  border-radius: 9px;
+  padding: 8px 12px;
+}
+.scenario-menu {
+  position: absolute;
+  right: 22px;
+  top: calc(100% + 10px);
+  width: min(300px, calc(100vw - 32px));
+  padding: 10px;
+  z-index: 5;
+  box-shadow: 0 12px 40px #1e345323;
+}
+.scenario-menu h2 {
+  margin: 8px 10px 4px;
+  font-size: 1rem;
+}
+.scenario-menu p {
+  margin: 0 10px 10px;
+  font-size: 0.78rem;
+  color: var(--color-muted);
+}
+.scenario-menu button {
+  border-radius: 8px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 510;
+  padding: 11px 12px;
+}
+.scenario-menu button:hover {
+  background: #f4f6fb;
+}
+.scenario-menu button[aria-pressed='true'] {
+  background: #eaf1ff;
+  color: #154ec7;
+}
+dialog {
+  width: min(430px, calc(100vw - 32px));
+  margin: auto;
+  padding: 22px 24px;
+  color: inherit;
+  box-shadow: 0 22px 90px #0e20472b;
+}
+dialog::backdrop {
+  background: #07162e66;
+  backdrop-filter: blur(3px);
+}
+dl {
+  display: grid;
+  grid-template-columns: minmax(74px, 0.7fr) 2fr;
+  gap: 12px;
+  border-block: 1px solid var(--color-rule);
+  padding-block: 16px;
+}
+dt {
+  color: var(--color-muted);
+}
+dd {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+@media (max-width: 1020px) {
+  .subtitle {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .shell {
+    min-height: 64px;
+  }
+  .buyer-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .buyer > svg,
+  .long {
+    display: none;
+  }
+  .switcher {
+    border: 0;
+    padding: 0;
+  }
+  .scenario-menu {
+    right: -52px;
+  }
+  .switcher .outline-button {
+    gap: 6px;
+    padding: 7px 9px;
+  }
+}
+@media (max-width: 520px) {
+  .brand {
+    font-size: clamp(0.97rem, 4.6vw, 1.18rem);
+    gap: 6px;
+  }
+  .brand img {
+    width: 28px;
+  }
+  .no-print {
+    gap: 9px;
+  }
+  .switcher .outline-button {
+    font-size: 0.77rem;
+  }
+  .scenario-menu {
+    right: -45px;
+  }
+  .buyer .avatar {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-width: 365px) {
+  .switcher .outline-button svg:first-child {
+    display: none;
+  }
+}
+@media print {
+  .shell {
+    min-height: 44px;
+  }
+}

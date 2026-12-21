@@ -1,0 +1,167 @@
+import { readFile } from 'node:fs/promises';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+const scenarios = [
+  { id: 'received', label: 'Получена', matched: 0, total: null },
+  { id: 'matching', label: 'Подбор товаров', matched: 4, total: '54 734 ₽' },
+  { id: 'partial', label: 'Частично готова', matched: 9, total: '131 786 ₽' },
+  { id: 'ready', label: 'Готова', matched: 10, total: '136 826 ₽' },
+] as const;
+
+const downloadLink = (page: Page) => page.getByRole('link', { name: /Скачать счёт/i });
+
+async function openOrder(page: Page, url = './') {
+  await page.goto(url);
+  await expect(page.getByRole('heading', { level: 1, name: 'Заявка № 853933' })).toBeVisible();
+  await expect(page.locator('table tbody tr')).toHaveCount(10);
+}
+
+for (const { id, label, matched, total } of scenarios) {
+  test(`По прямой ссылке открывается этап «${label}»`, async ({ page }) => {
+    await openOrder(page, `?scenario=${id}`);
+    const main = page.getByRole('main');
+    await expect(main.locator('[aria-current="step"]')).toContainText(label);
+    await expect(main.locator('tbody tr').filter({ hasText: '₽' })).toHaveCount(matched);
+    if (total) {
+      await expect(main).toContainText(total);
+    } else {
+      await expect(main).not.toContainText('₽');
+    }
+    await expect(downloadLink(page)).toHaveCount(id === 'partial' ? 1 : 0);
+  });
+}
+
+test('У неподобранного тройника нет цены, в сводке сумма за девять позиций', async ({ page }) => {
+  await openOrder(page);
+  const rows = page.locator('table tbody tr');
+  const pending = rows.filter({ hasText: 'Тройник DN160/110 45°' });
+  await expect(pending).toBeVisible();
+  await expect(pending).toContainText(/4\s*шт/);
+  await expect(pending).not.toContainText('₽');
+  await expect(page.getByRole('main')).toContainText('131 786 ₽');
+  await expect(page.getByRole('main')).toContainText(/не оплачен/i);
+});
+
+test('Кнопка скачивает исходный PDF по адресу внутри проекта', async ({ page }) => {
+  await openOrder(page);
+  const [download] = await Promise.all([page.waitForEvent('download'), downloadLink(page).click()]);
+  expect(new URL(download.url()).pathname).toBe('/CustomerAccount/documents/invoice-demo.pdf');
+  const expected = await readFile('public/documents/invoice-demo.pdf');
+  const actual = await readFile(await download.path());
+  expect(actual.subarray(0, 5).toString()).toBe('%PDF-');
+  expect(actual.equals(expected)).toBe(true);
+});
+
+test('Смена сценария обновляет URL, сумму и счёт, работает история браузера', async ({ page }) => {
+  await openOrder(page);
+  await page.getByRole('button', { name: /Демо-сценарий/i }).click();
+  await page.getByRole('button', { name: 'Готова', exact: true }).click();
+  await expect(page).toHaveURL(/[?&]scenario=ready(?:&|$)/);
+  await expect(page.getByRole('main')).toContainText('136 826 ₽');
+  await expect(downloadLink(page)).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('main')).toContainText('136 826 ₽');
+  await page.goBack();
+  await expect(page.getByRole('main')).toContainText('131 786 ₽');
+  await expect(downloadLink(page)).toBeVisible();
+});
+
+test('Реквизиты открываются с клавиатуры, начальные нули ИНН и КПП сохранены', async ({ page }) => {
+  await openOrder(page);
+  const payer = page.getByRole('button', { name: 'Реквизиты покупателя' });
+  await payer.press('Enter');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText('0000000000', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('000000000', { exact: true })).toBeVisible();
+  await expect(dialog).toContainText('buyer@example.com');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(payer).toBeFocused();
+});
+
+test('Поиск и фильтры меняют список, но сохраняют сумму и доступ к счёту', async ({ page }) => {
+  await openOrder(page);
+  const search = page.getByRole('searchbox');
+  const rows = page.locator('tbody tr:visible');
+  await search.fill('  demo-008  ');
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText('48 700 ₽');
+  await page.getByRole('button', { name: 'К позиции' }).click();
+  await expect(search).toHaveValue('');
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText('Ожидает подбора');
+  await expect(downloadLink(page)).toBeVisible();
+  await expect(page.getByRole('main')).toContainText('131 786 ₽');
+  await search.fill('несуществующий товар');
+  await expect(page.getByText('Товары не найдены')).toBeVisible();
+  await page.getByRole('button', { name: 'Показать все товары' }).click();
+  await expect(rows).toHaveCount(10);
+  await search.fill('Sinikon');
+  await expect(rows).toHaveCount(1);
+  await page.getByRole('button', { name: 'Очистить поиск' }).click();
+  await page.getByRole('button', { name: /Подобраны/ }).click();
+  await expect(rows).toHaveCount(9);
+  await page.emulateMedia({ media: 'print' });
+  await expect(rows).toHaveCount(10);
+});
+
+test('Сценарий сбрасывает поиск и фильтр, неизвестный параметр открывает исходную заявку', async ({
+  page,
+}) => {
+  await openOrder(page, '?scenario=other');
+  await expect(downloadLink(page)).toBeVisible();
+  await page.getByRole('button', { name: /В подборе/ }).click();
+  await page.getByRole('searchbox').fill('тройник');
+  await page.getByRole('button', { name: 'Демо-сценарий' }).click();
+  await page.getByRole('button', { name: 'Подбор товаров' }).click();
+  await expect(page.getByRole('searchbox')).toHaveValue('');
+  await expect(page.locator('tbody tr:visible')).toHaveCount(10);
+  await expect(page.locator('tbody tr:visible').filter({ hasText: '₽' })).toHaveCount(4);
+});
+
+for (const width of [390, 1440]) {
+  test(`Доступность заявки при ширине ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openOrder(page);
+    const audit = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    const errors = audit.violations.map(({ id, nodes }) => [
+      id,
+      nodes.slice(0, 3).map((node) => [node.target, node.failureSummary]),
+    ]);
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const width of [320, 360, 390, 768, 1024, 1440]) {
+  test.describe(`Экран ${width} px`, () => {
+    test.use({ viewport: { width, height: 844 }, isMobile: width < 768, hasTouch: width < 768 });
+
+    test('Товары не выходят за границы экрана, видно запрос и предложенный товар', async ({
+      page,
+    }) => {
+      await openOrder(page);
+      await page.evaluate(() => document.fonts.ready);
+      const row = page.locator('table tbody tr').first();
+      await expect(row).toContainText('Труба НПВХ для наружной канализации SN4 Ду110, 3 м');
+      await expect(row).toContainText('Труба ПВХ Sinikon DN110×3,2 SN4, 3000 мм');
+      await expect(row).toContainText('16 304 ₽');
+      await expect(downloadLink(page)).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      );
+      const overflow = await page.locator('table tbody td').evaluateAll((cells) =>
+        cells
+          .filter((cell) => {
+            const rect = cell.getBoundingClientRect();
+            return rect.left < -1 || rect.right > window.innerWidth + 1;
+          })
+          .map((cell) => cell.textContent),
+      );
+      expect(overflow).toEqual([]);
+    });
+  });
+}

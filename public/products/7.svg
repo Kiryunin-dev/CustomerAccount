@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Заглушка DN110</title>
+  <defs>
+    <linearGradient id="coat" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#a14324"/>
+      <stop offset="5%" stop-color="#d56634"/>
+      <stop offset="15%" stop-color="#f28b4d"/>
+      <stop offset="24%" stop-color="#fb9b5b"/>
+      <stop offset="30%" stop-color="#f8904f"/>
+      <stop offset="47%" stop-color="#e76b31"/>
+      <stop offset="65%" stop-color="#d55321"/>
+      <stop offset="82%" stop-color="#b53b17"/>
+      <stop offset="92%" stop-color="#963414"/>
+      <stop offset="100%" stop-color="#ad4f26"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#63200d"/>
+      <stop offset="10%" stop-color="#983111"/>
+      <stop offset="28%" stop-color="#b5471b"/>
+      <stop offset="62%" stop-color="#8e2c0f"/>
+      <stop offset="100%" stop-color="#582109"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#ffd19a"/>
+      <stop offset="35%" stop-color="#fa9c60"/>
+      <stop offset="61%" stop-color="#e67433"/>
+      <stop offset="100%" stop-color="#d34b20"/>
+    </linearGradient>
+    <linearGradient id="inside" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#341918"/>
+      <stop offset="34%" stop-color="#49221a"/>
+      <stop offset="60%" stop-color="#642712"/>
+      <stop offset="90%" stop-color="#a44015"/>
+      <stop offset="100%" stop-color="#b64a1a"/>
+    </linearGradient>
+    <linearGradient id="plug" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#de622b"/>
+      <stop offset="52%" stop-color="#e46832"/>
+      <stop offset="100%" stop-color="#f89453"/>
+    </linearGradient>
+    <filter id="soft" x="-35%" y="-130%" width="170%" height="360%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+  <g filter="url(#soft)">
+    <g transform="translate(49 82) rotate(-3)">
+      <ellipse cx="0" cy="0" rx="33" ry="5" fill="#342014" opacity="0.17"/>
+    </g>
+  </g>
+  <g transform="translate(39 53) rotate(-28)">
+    <path fill="url(#coat)" d="M0 -30.24h32a21.17 30.24 0 0 1 0 60.48H0Z"/>
+    <path d="M31.3 -29.88a20.92 29.88 0 0 1 0 59.76" stroke="#ffba80" fill="none" stroke-width="1.35" opacity="0.67"/>
+    <path fill="url(#coat)" d="M0 -36h4.32a25.2 36 0 0 1 0 72H0Z"/>
+    <path d="M4.32 -36a25.2 36 0 0 1 0 72" stroke="#9b3617" fill="none" stroke-width="1" opacity="0.76"/>
+    <ellipse cx="0" cy="0" rx="25.2" ry="36" fill="url(#lip)"/>
+    <ellipse cx="0" cy="0" rx="23.56" ry="33.66" fill="url(#shade)"/>
+    <ellipse cx="-0.8" cy="0" rx="21.42" ry="30.60" fill="url(#inside)"/>
+    <ellipse cx="-1.6" cy="0" rx="20.41" ry="29.12" fill="url(#plug)"/>
+    <ellipse cx="-2" cy="1" rx="8.82" ry="12.6" fill="#c24a1b" opacity="0.4"/>
+    <ellipse cx="-2.2" cy="0" rx="8.06" ry="11.16" fill="url(#plug)"/>
+  </g>
+</svg>

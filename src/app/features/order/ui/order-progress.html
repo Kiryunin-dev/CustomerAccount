@@ -1,0 +1,52 @@
+<section class="panel flex flex-col justify-between h-full" aria-labelledby="progress-heading">
+  <div class="flex justify-between gap-2 items-center">
+    <h2 id="progress-heading">Ход обработки</h2>
+    <div class="count">
+      Подобрано <strong>{{ order().matchedCount }} из {{ order().items.length }}</strong>
+    </div>
+  </div>
+  <ol class="steps">
+    @for (stage of stages; track stage.id; let i = $index) {
+      @let done = i < current() || order().scenario === 'ready';
+      <li
+        [class.done]="done"
+        [class.current]="current() === i"
+        [attr.aria-current]="current() === i ? 'step' : null"
+      >
+        <div class="point">
+          @if (done) {
+            <svg lucideCheck [size]="19" [strokeWidth]="2.7"></svg>
+          } @else if (current() === i) {
+            <svg lucideClock3 [size]="20"></svg>
+          } @else if ($last) {
+            <svg lucideFlag [size]="17"></svg>
+          } @else {
+            <span>{{ i + 1 }}</span>
+          }
+        </div>
+        <span
+          ><span class="sr-only">{{
+            i === current() ? 'Текущий этап. ' : done ? 'Завершено. ' : 'Впереди. '
+          }}</span
+          >{{ stage.label }}</span
+        >
+      </li>
+    }
+  </ol>
+  <div class="hint flex items-start gap-3">
+    <svg lucideInfo [size]="19" class="text-brand mt-0.5"></svg>
+    <div>
+      <p>{{ description() }}</p>
+      @if (order().scenario !== 'ready') {
+        <p>Пока от вас ничего не требуется.</p>
+      } @else {
+        <p>Для последней позиции показана учебная цена.</p>
+      }
+    </div>
+    @if (order().scenario === 'partial') {
+      <button type="button" class="shrink-0 flex items-center gap-1" (click)="showPending.emit()">
+        К позиции<svg lucideArrowDown [size]="15"></svg>
+      </button>
+    }
+  </div>
+</section>

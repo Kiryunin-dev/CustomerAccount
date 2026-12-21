@@ -1,0 +1,56 @@
+@let offer = order();
+<section class="panel flex flex-col justify-between h-full" aria-labelledby="invoice-title">
+  <img src="invoice.svg" alt="" class="art" width="200" height="174" />
+  <div class="summary">
+    <h2 id="invoice-title">
+      @if (offer.totalKopecks !== null) {
+        Сумма за {{ offer.matchedCount }} {{ positions(offer.matchedCount) }}
+      } @else {
+        Стоимость заявки
+      }
+    </h2>
+    @if (offer.totalKopecks !== null) {
+      <p class="amount">{{ rubles(offer.totalKopecks) }}</p>
+    } @else {
+      <p class="unknown">Уточняется</p>
+    }
+    @if (offer.invoice; as invoice) {
+      <div class="details">
+        <span>Счёт № {{ invoice.number }}</span>
+        @if (invoice.paymentStatus === 'unpaid') {
+          <span class="tag tag-gold"><span class="dot"></span>Не оплачен</span>
+        } @else {
+          <span class="tag tag-green"><span class="dot"></span>Оплачен</span>
+        }
+      </div>
+    } @else {
+      <p class="details">
+        {{
+          offer.scenario === 'ready'
+            ? 'Подобраны все товары'
+            : offer.scenario === 'matching'
+              ? 'Предварительная сумма'
+              : 'Цены появятся после подбора'
+        }}
+      </p>
+    }
+  </div>
+  @if (offer.invoice; as invoice) {
+    <a
+      [href]="invoice.url"
+      [download]="invoice.number + '.pdf'"
+      class="action no-print"
+      aria-describedby="invoice-notice"
+    >
+      <svg lucideDownload [size]="19"></svg> Скачать счёт <span>PDF</span>
+    </a>
+    <p id="invoice-notice" class="text-center text-xs text-muted mt-2">
+      Учебный документ. Не для оплаты.
+    </p>
+  } @else {
+    <p class="action waiting">
+      <svg lucideFileText [size]="18"></svg
+      >{{ offer.scenario === 'received' ? 'Счёт ещё не выставлен' : 'Счёт готовится' }}
+    </p>
+  }
+</section>

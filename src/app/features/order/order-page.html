@@ -1,0 +1,55 @@
+<button type="button" class="skip no-print" (click)="orderContent.focus()">Перейти к заявке</button>
+<app-account-header [order]="order()" (selected)="facade.selectScenario($event)" />
+<main class="shell" #orderContent tabindex="-1">
+  <div class="page-title flex items-center justify-between gap-2">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div class="relative flex items-center gap-1">
+        <h1>Заявка № {{ order().number }}</h1>
+        <button
+          class="icon-button no-print"
+          type="button"
+          aria-label="Скопировать номер заявки"
+          title="Скопировать номер заявки"
+          (click)="copyNumber()"
+        >
+          @if (notice() === 'Номер скопирован') {
+            <svg lucideCheck [size]="19"></svg>
+          } @else {
+            <svg lucideCopy [size]="18"></svg>
+          }
+        </button>
+        <span role="status" class="notice">{{ notice() }}</span>
+      </div>
+      <span
+        class="tag"
+        [class.tag-blue]="order().scenario !== 'ready'"
+        [class.tag-green]="order().scenario === 'ready'"
+        aria-live="polite"
+      >
+        <span class="dot"></span>{{ status() }}
+      </span>
+    </div>
+    <button
+      type="button"
+      (click)="print()"
+      class="outline-button print-btn no-print"
+      aria-label="Распечатать заявку"
+      title="Распечатать заявку"
+    >
+      <svg lucidePrinter [size]="17"></svg><span>Распечатать</span>
+    </button>
+  </div>
+  <div class="overview">
+    <app-order-progress [order]="order()" (showPending)="items.showPending()" />
+    <app-invoice-panel [order]="order()" />
+  </div>
+  <app-order-items #items [order]="order()" />
+  <div class="print-payer hidden print:block">
+    {{ order().payer.name }} · ИНН {{ order().payer.inn }} · КПП {{ order().payer.kpp }} ·
+    {{ order().payer.address }} · {{ order().payer.email }}
+  </div>
+</main>
+<footer class="shell flex flex-wrap items-center justify-between gap-2 text-muted">
+  <span>СнабКомплект · Кабинет покупателя</span>
+  <span>Учебная заявка. Счёт не предназначен для оплаты.</span>
+</footer>

@@ -1,0 +1,118 @@
+<section class="panel" aria-labelledby="items-title">
+  <div class="toolbar">
+    <h2 tabindex="-1" #heading id="items-title">Товары</h2>
+    <div class="filter no-print" role="group" aria-label="Фильтр по подбору">
+      @for (tab of filters(); track tab.id) {
+        <button
+          type="button"
+          [attr.aria-pressed]="filter() === tab.id"
+          (click)="filter.set(tab.id)"
+        >
+          {{ tab.label }} <span>{{ tab.count }}</span>
+        </button>
+      }
+    </div>
+    <div class="search no-print">
+      <svg lucideSearch [size]="17"></svg>
+      <input
+        type="search"
+        placeholder="Поиск по товарам"
+        aria-label="Поиск по товарам и артикулам"
+        #query
+        [value]="search()"
+        (input)="search.set(query.value)"
+        autocomplete="off"
+      />
+      @if (search()) {
+        <button
+          class="icon-button"
+          aria-label="Очистить поиск"
+          type="button"
+          (click)="search.set(''); query.focus()"
+        >
+          <svg lucideX [size]="16"></svg>
+        </button>
+      }
+    </div>
+    <span class="sr-only" aria-live="polite"
+      >Показано позиций {{ visibleCount() }} из {{ rows().length }}</span
+    >
+  </div>
+  <table aria-labelledby="items-title">
+    <thead>
+      <tr>
+        <th scope="col" class="requested">Вы запросили</th>
+        <th scope="col" class="offer">Предложение поставщика</th>
+        <th scope="col" class="qty">Кол-во</th>
+        <th scope="col" class="price">Цена за ед.</th>
+        <th scope="col" class="total">Сумма</th>
+        <th scope="col" class="eta">
+          <span class="inline-flex items-center gap-1.5"
+            ><svg lucideTruck [size]="16"></svg>Отгрузка</span
+          >
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.item.id) {
+        @let item = row.item;
+        <tr [class.filtered]="!row.visible" [class.pending]="item.status === 'pending'">
+          <td class="requested">
+            <div class="product">
+              <img [src]="'products/' + item.id + '.svg'" alt="" width="50" height="50" />
+              <div><span class="field">Вы запросили</span>{{ item.clientName }}</div>
+            </div>
+          </td>
+          <td class="offer">
+            <span class="field">Предложение поставщика</span>
+            @if (item.status === 'matched') {
+              {{ item.supplierName }}<span class="sub">{{ item.supplierSku }}</span>
+            } @else {
+              <span class="tag tag-gold"><svg lucideClock3 [size]="14"></svg>Ожидает подбора</span>
+              <span class="sub">В сумму не входит</span>
+            }
+          </td>
+          <td class="qty"><span class="field">Кол-во</span>{{ item.quantity }} {{ item.unit }}</td>
+          <td class="price">
+            <span class="field">Цена за ед.</span>
+            @if (item.unitPriceKopecks !== null) {
+              {{ rubles(item.unitPriceKopecks) }}
+            } @else {
+              <span class="missing" aria-hidden="true">—</span
+              ><span class="sr-only">Цена неизвестна</span>
+            }
+          </td>
+          <td class="total">
+            <span class="field">Сумма</span>
+            @if (item.lineTotalKopecks !== null) {
+              {{ rubles(item.lineTotalKopecks) }}
+            } @else {
+              <span class="missing" aria-hidden="true">—</span
+              ><span class="sr-only">Позиция не оценена</span>
+            }
+          </td>
+          <td class="eta">
+            <span class="field">Отгрузка</span>
+            @if (row.eta) {
+              <div>
+                {{ row.eta }}
+                @if (row.condition) {
+                  <span class="sub">после {{ row.condition }}</span>
+                }
+              </div>
+            } @else {
+              <span class="text-muted">Уточняется</span>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  @if (!visibleCount()) {
+    <div class="empty no-print">
+      <svg lucidePackageSearch [size]="30" class="text-muted"></svg>
+      <h3>{{ search().trim() ? 'Товары не найдены' : 'В этой группе нет товаров' }}</h3>
+      <button type="button" class="outline-button" (click)="reset()">Показать все товары</button>
+    </div>
+  }
+</section>

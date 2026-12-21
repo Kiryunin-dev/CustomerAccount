@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Клапан обратный DN110</title>
+  <defs>
+    <linearGradient id="coat" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#a14324"/>
+      <stop offset="5%" stop-color="#d56634"/>
+      <stop offset="15%" stop-color="#f28b4d"/>
+      <stop offset="24%" stop-color="#fb9b5b"/>
+      <stop offset="30%" stop-color="#f8904f"/>
+      <stop offset="47%" stop-color="#e76b31"/>
+      <stop offset="65%" stop-color="#d55321"/>
+      <stop offset="82%" stop-color="#b53b17"/>
+      <stop offset="92%" stop-color="#963414"/>
+      <stop offset="100%" stop-color="#ad4f26"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#63200d"/>
+      <stop offset="10%" stop-color="#983111"/>
+      <stop offset="28%" stop-color="#b5471b"/>
+      <stop offset="62%" stop-color="#8e2c0f"/>
+      <stop offset="100%" stop-color="#582109"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#ffd19a"/>
+      <stop offset="35%" stop-color="#fa9c60"/>
+      <stop offset="61%" stop-color="#e67433"/>
+      <stop offset="100%" stop-color="#d34b20"/>
+    </linearGradient>
+    <linearGradient id="inside" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#341918"/>
+      <stop offset="34%" stop-color="#49221a"/>
+      <stop offset="60%" stop-color="#642712"/>
+      <stop offset="90%" stop-color="#a44015"/>
+      <stop offset="100%" stop-color="#b64a1a"/>
+    </linearGradient>
+    <linearGradient id="valve" x1="0" x2="1" y1="0" y2=".35">
+      <stop offset="0%" stop-color="#f9995b"/>
+      <stop offset="40%" stop-color="#ec682e"/>
+      <stop offset="70%" stop-color="#c2461d"/>
+      <stop offset="100%" stop-color="#883311"/>
+    </linearGradient>
+    <linearGradient id="lid" x1="0" x2="1" y1="0" y2=".05">
+      <stop offset="0%" stop-color="#2b2a2a"/>
+      <stop offset="45%" stop-color="#454444"/>
+      <stop offset="78%" stop-color="#151415"/>
+      <stop offset="100%" stop-color="#242225"/>
+    </linearGradient>
+    <filter id="soft" x="-35%" y="-130%" width="170%" height="360%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+  <g filter="url(#soft)">
+    <g transform="translate(48 79) rotate(-11)">
+      <ellipse cx="0" cy="0" rx="31" ry="5" fill="#342014" opacity="0.17"/>
+    </g>
+  </g>
+  <g transform="translate(17 68) rotate(-17)">
+    <path fill="url(#coat)" d="M0 -16.9h71a8.96 16.9 0 0 1 0 33.8H0Z"/>
+    <path d="M69 -16.9a8.96 16.9 0 0 1 0 33.8" stroke="#faa365" fill="none" stroke-width="1" opacity="0.9"/>
+    <path fill="url(#coat)" d="M14 -19.5h46a10.34 19.5 0 0 1 0 39H14Z"/>
+    <path d="M59 -19.5a10.34 19.5 0 0 1 0 39" stroke="#b65122" fill="none" stroke-width="1.2" opacity="0.9"/>
+    <path fill="url(#valve)" d="M18 1l4 -32 51 3 -8 39q-15 17-44 4z"/>
+    <path fill="#792d13" d="M64 -25l10 -4 -8 35 -7 8Z"/>
+    <path fill="#9a3012" d="M13 -29l43 -9 22 15 -2 6 -29 5 -34 -8Z"/>
+    <path fill="url(#lid)" d="M13 -32l38 -12 27 14 -1 9 -34 7 -30 -10Z"/>
+    <path fill="#474242" d="M13 -32l34 -10 31 12 -35 10Z"/>
+    <ellipse cx="20" cy="-32" rx="2.4" ry="1.9" fill="#171315"/>
+    <ellipse cx="20" cy="-32.8" rx="2" ry="1.4" fill="#aeaeb6"/>
+    <ellipse cx="19.8" cy="-33.6" rx="1.1" ry="0.6" fill="#efefea"/>
+    <ellipse cx="46" cy="-39" rx="2.4" ry="1.9" fill="#171315"/>
+    <ellipse cx="46" cy="-39.8" rx="2" ry="1.4" fill="#aeaeb6"/>
+    <ellipse cx="45.8" cy="-40.6" rx="1.1" ry="0.6" fill="#efefea"/>
+    <ellipse cx="70" cy="-30" rx="2.4" ry="1.9" fill="#171315"/>
+    <ellipse cx="70" cy="-30.8" rx="2" ry="1.4" fill="#aeaeb6"/>
+    <ellipse cx="69.8" cy="-31.6" rx="1.1" ry="0.6" fill="#efefea"/>
+    <ellipse cx="43" cy="-23" rx="2.4" ry="1.9" fill="#171315"/>
+    <ellipse cx="43" cy="-23.8" rx="2" ry="1.4" fill="#aeaeb6"/>
+    <ellipse cx="42.8" cy="-24.6" rx="1.1" ry="0.6" fill="#efefea"/>
+    <ellipse cx="32" cy="-28" rx="2.4" ry="1.9" fill="#171315"/>
+    <ellipse cx="32" cy="-28.8" rx="2" ry="1.4" fill="#aeaeb6"/>
+    <ellipse cx="31.8" cy="-29.6" rx="1.1" ry="0.6" fill="#efefea"/>
+    <ellipse cx="58" cy="-26" rx="2.4" ry="1.9" fill="#171315"/>
+    <ellipse cx="58" cy="-26.8" rx="2" ry="1.4" fill="#aeaeb6"/>
+    <ellipse cx="57.8" cy="-27.6" rx="1.1" ry="0.6" fill="#efefea"/>
+    <ellipse cx="43" cy="-30" rx="10" ry="5" fill="#272221"/>
+    <ellipse cx="43" cy="-31" rx="9" ry="4" fill="#b52e28"/>
+    <ellipse cx="43" cy="-33" rx="8" ry="3" fill="#f54a36"/>
+    <path fill="#b52b20" d="M37 -33l1 -7 19 6 -2 5Z"/>
+    <path fill="#ff725a" d="M38 -40l5 -2 18 6 -4 3Z"/>
+    <path fill="url(#coat)" d="M0 -19.11h23.94a12.04 19.11 0 0 1 0 38.22H0Z"/>
+    <path d="M23.94 -19.11a12.04 19.11 0 0 1 0 38.22" stroke="#8c2c14" fill="none" stroke-width="1" opacity="0.4"/>
+    <path d="M22.47 -18.90a11.91 18.90 0 0 1 0 37.80" stroke="#ffbc72" fill="none" stroke-width="1.25" opacity="0.4"/>
+    <path fill="url(#coat)" d="M0 -19.87h18.48a12.52 19.87 0 0 1 0 39.73H0Z"/>
+    <path d="M18.27 -19.43a12.24 19.43 0 0 1 0 38.85" stroke="#9b3110" fill="none" stroke-width="0.85" opacity="0.3"/>
+    <path fill="url(#coat)" d="M0 -20.79h7.77a13.10 20.79 0 0 1 0 41.58H0Z"/>
+    <path d="M7.35 -20.58a12.97 20.58 0 0 1 0 41.16" stroke="#842808" fill="none" stroke-width="1.3" opacity="0.53"/>
+    <path d="M6.09 -20.52a12.93 20.52 0 0 1 0 41.03" stroke="#ffcd85" fill="none" stroke-width="1.05" opacity="0.57"/>
+    <ellipse cx="0" cy="0" rx="13.23" ry="21" fill="url(#lip)"/>
+    <ellipse cx="-0.27" cy="0" rx="11.83" ry="18.98" fill="url(#shade)"/>
+    <ellipse cx="-0.42" cy="0.04" rx="10.66" ry="16.88" fill="#422621"/>
+    <ellipse cx="0.53" cy="0.08" rx="9.82" ry="15.77" fill="url(#inside)"/>
+    <path d="M.7 14.49a9.92 14.99 0 0 1 -8.47 -13.44" stroke="#fb9753" fill="none" stroke-width="1" opacity="0.57"/>
+  </g>
+</svg>

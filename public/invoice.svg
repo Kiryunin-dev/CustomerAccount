@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="174" viewBox="0 0 200 174" fill="none">
+  <defs>
+    <linearGradient id="back" x2=".8" y2="1"><stop stop-color="#bcd7ff"/><stop offset="1" stop-color="#709ffb"/></linearGradient>
+    <linearGradient id="sheet" x1="0" x2=".85" y2="1"><stop stop-color="white"/><stop offset=".68" stop-color="#f8fbff"/><stop offset="1" stop-color="#bed7ff"/></linearGradient>
+    <linearGradient id="fold" x2=".9" y2=".75"><stop stop-color="#b1ceff"/><stop offset="1" stop-color="#77a6f4"/></linearGradient>
+    <linearGradient id="coin" x1=".2" y1=".1" x2=".9" y2="1"><stop stop-color="#76b1ff"/><stop offset=".42" stop-color="#367dfa"/><stop offset="1" stop-color="#1547db"/></linearGradient>
+    <linearGradient id="edge" x1=".3" y1="0" x2=".7" y2=".9"><stop stop-color="#e6f4ff"/><stop offset=".5" stop-color="#a1c9ff"/><stop offset="1" stop-color="#386bfa"/></linearGradient>
+    <filter id="shadow" x="-60%" y="-50%" width="220%" height="230%"><feDropShadow dx="3" dy="7" stdDeviation="7" flood-color="#174ead" flood-opacity=".22"/></filter>
+  </defs>
+  <g transform="rotate(13 108 88)" filter="url(#shadow)">
+    <rect x="61" y="26" width="91" height="119" rx="10" fill="url(#back)" transform="rotate(8 106 86)"/>
+    <rect x="53" y="26" width="91" height="119" rx="9" fill="#d2e4ff" transform="rotate(3 98 86)"/>
+    <path d="M56 19h57l27 27v84q0 10-10 10H56q-10 0-10-10V29q0-10 10-10Z" fill="url(#sheet)" stroke="#fff" stroke-width="1.5"/>
+    <path d="M113 19v19q0 8 8 8h19" fill="url(#fold)"/>
+    <rect x="61" y="41" width="34" height="7" rx="3.5" fill="#4a8dfe"/>
+    <path d="M62 65h61M62 78h61M62 91h34M62 116h16" stroke="#bfd7ff" stroke-width="5.2" stroke-linecap="round"/>
+    <path d="M62 105h61" stroke="#cfdef7" stroke-width="1.6"/>
+  </g>
+  <g transform="rotate(-12 135 118)" filter="url(#shadow)">
+    <circle cx="138" cy="122" r="31.2" fill="#1748cd"/>
+    <circle cx="135" cy="118" r="32" fill="url(#coin)" stroke="url(#edge)" stroke-width="2"/>
+    <circle cx="135" cy="118" r="27.5" stroke="#a4ccff" stroke-opacity=".65"/>
+    <path d="M130 133v-29h9a8 8 0 0 1 0 16h-13m0 7h14" stroke="#fff" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

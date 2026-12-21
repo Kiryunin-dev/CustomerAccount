@@ -1,0 +1,82 @@
+name: CI and GitHub Pages
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: customer-account-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.22.3'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build:pages
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - name: Package the tested site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist/customer-account/browser/
+
+  pages:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      pages: read
+    outputs:
+      enabled: ${{ steps.settings.outputs.enabled }}
+    steps:
+      - name: Check the Pages publishing source
+        id: settings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          settings="$RUNNER_TEMP/pages.json"
+          status=$(curl -sS --retry 2 -o "$settings" -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pages")
+          if [[ "$status" == 200 ]] && jq -e '.build_type == "workflow"' "$settings" >/dev/null; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$status" == 404 || "$status" == 200 ]]; then
+            echo "::warning::Deployment skipped. Select GitHub Actions in Settings → Pages, then run this workflow on main."
+          else
+            echo "::error::Failed to read GitHub Pages settings (HTTP $status)."
+            exit 1
+          fi
+
+  deploy:
+    needs: [verify, pages]
+    if: needs.pages.outputs.enabled == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

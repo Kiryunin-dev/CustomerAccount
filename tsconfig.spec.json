@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["node"], "outDir": "./out-tsc/spec" },
+  "include": ["src/**/*.spec.ts", "playwright.config.ts", "e2e/**/*.ts"]
+}
