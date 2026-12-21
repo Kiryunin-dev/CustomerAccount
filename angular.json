@@ -27,6 +27,15 @@
               ],
               "outputHashing": "all"
             },
+            "api": {
+              "assets": [{ "glob": "**/*", "input": "public", "ignore": ["documents/**"] }],
+              "fileReplacements": [
+                {
+                  "replace": "src/app/features/order/data-access/order-source.ts",
+                  "with": "src/app/features/order/data-access/order-source.api.ts"
+                }
+              ]
+            },
             "development": { "optimization": false, "extractLicenses": false, "sourceMap": true }
           },
           "defaultConfiguration": "production"

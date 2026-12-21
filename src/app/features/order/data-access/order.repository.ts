@@ -1,8 +1,19 @@
-import { Injectable } from '@angular/core';
-import type { Order, OrderItem, PendingItem, RequestedItem, ScenarioId } from '../domain/order';
-import source from './order.json';
+import {
+  toOrderView,
+  type Order,
+  type OrderItem,
+  type PendingItem,
+  type RequestedItem,
+  type ScenarioId,
+} from '../domain/order';
+import type source from './order.json';
 
-type SourceItem = (typeof source.items)[number];
+export type OrderPayload = typeof source;
+type SourceItem = OrderPayload['items'][number];
+
+function isText(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
 
 function asPending(item: RequestedItem): PendingItem {
   return {
@@ -20,6 +31,15 @@ function asPending(item: RequestedItem): PendingItem {
 }
 
 function readItem(item: SourceItem): OrderItem {
+  if (
+    !Number.isSafeInteger(item.id) ||
+    !isText(item.clientName) ||
+    !Number.isSafeInteger(item.quantity) ||
+    item.quantity <= 0 ||
+    !isText(item.unit)
+  ) {
+    throw new Error('Некорректная позиция заявки');
+  }
   if (item.status === 'pending') {
     return asPending(item);
   }
@@ -27,9 +47,13 @@ function readItem(item: SourceItem): OrderItem {
   const { status, supplierName, supplierSku, unitPriceKopecks, lineTotalKopecks } = item;
   if (
     status !== 'matched' ||
-    !supplierName ||
-    !supplierSku ||
+    !isText(supplierName) ||
+    !isText(supplierSku) ||
+    (item.shippingEta !== null && !isText(item.shippingEta)) ||
     unitPriceKopecks === null ||
+    !Number.isSafeInteger(unitPriceKopecks) ||
+    unitPriceKopecks < 0 ||
+    !Number.isSafeInteger(lineTotalKopecks) ||
     lineTotalKopecks !== item.quantity * unitPriceKopecks
   ) {
     throw new Error(`Некорректное предложение в позиции ${item.id}`);
@@ -55,26 +79,48 @@ function addDemoTeeOffer(item: OrderItem): OrderItem {
   };
 }
 
-function readOrder(): Order {
+function readOrder(source: OrderPayload): Order {
   const { number, payer, items, invoice, paymentStatus } = source;
+  if (
+    !isText(number) ||
+    source.currency !== 'RUB' ||
+    ![payer.name, payer.inn, payer.kpp, payer.email, payer.address, payer.note].every(isText) ||
+    !isText(invoice.number) ||
+    !isText(invoice.url)
+  ) {
+    throw new Error('Некорректные данные заявки');
+  }
   if (paymentStatus !== 'unpaid' && paymentStatus !== 'paid') {
     throw new Error('Неизвестный статус оплаты');
   }
-  return {
+  const order: Order = {
     number,
     payer,
     items: items.map(readItem),
     invoice: {
       number: invoice.number,
-      url: `documents/${invoice.filename}`,
+      url: invoice.url,
       paymentStatus,
     },
   };
+  const { matchedCount, totalKopecks } = toOrderView(order, 'partial');
+  if (
+    items.length !== source.totalCount ||
+    new Set(items.map((item) => item.id)).size !== items.length ||
+    matchedCount !== source.processedCount ||
+    totalKopecks !== source.totalKopecks
+  ) {
+    throw new Error('Состав заявки не совпадает с итогом');
+  }
+  return order;
 }
 
-@Injectable({ providedIn: 'root' })
 export class OrderRepository {
-  private readonly original = readOrder();
+  private readonly original: Order;
+
+  constructor(payload: OrderPayload) {
+    this.original = readOrder(payload);
+  }
 
   get(scenario: ScenarioId): Order {
     // У каждой версии предложения свой счёт. PDF доступен только для исходной заявки.

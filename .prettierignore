@@ -4,6 +4,8 @@ dist
 package-lock.json
 PLAN.md
 .local
+server/bin
+server/obj
 playwright-report
 test-results
 coverage

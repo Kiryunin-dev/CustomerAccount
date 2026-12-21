@@ -1,16 +1,33 @@
+import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { resolveScenario, toOrderView, type ScenarioId } from '../domain/order';
 import source from './order.json';
 import { OrderRepository } from './order.repository';
+import { OrderSource } from './order-source';
 
 const snapshot = structuredClone(source);
-const repository = new OrderRepository();
+const payload = await firstValueFrom(new OrderSource().order$);
+const repository = new OrderRepository(payload);
 
 function viewFor(id: ScenarioId) {
   return toOrderView(repository.get(id), id);
 }
 
 describe('Сценарии заявки', () => {
+  it('использует ссылку на счёт из ответа сервера', () => {
+    const url = '/api/orders/853933/invoice/pdf';
+    const api = new OrderRepository({ ...source, invoice: { ...source.invoice, url } });
+    expect(api.get('partial').invoice?.url).toBe(url);
+  });
+
+  it('отклоняет ответ с пропущенными позициями или неверной суммой', () => {
+    expect(() => new OrderRepository({ ...payload, items: payload.items.slice(1) })).toThrow();
+    expect(() => new OrderRepository({ ...payload, totalKopecks: 0 })).toThrow();
+    const wrongPrice = structuredClone(payload);
+    wrongPrice.items[0]!.unitPriceKopecks = 100;
+    expect(() => new OrderRepository(wrongPrice)).toThrow();
+  });
+
   it.each([
     ['received', 0, null],
     ['matching', 4, 5_473_400],

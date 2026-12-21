@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!angular.json
+!.postcssrc.json
+!tsconfig.json
+!tsconfig.app.json
+!src/
+!public/
+!server/
+server/bin/
+server/obj/
+**/.env*
+**/*.user

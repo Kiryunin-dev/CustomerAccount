@@ -13,3 +13,6 @@ test-results/
 .env*
 PLAN.md
 .local/
+server/bin/
+server/obj/
+.vs/

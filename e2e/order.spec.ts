@@ -9,7 +9,10 @@ const scenarios = [
   { id: 'ready', label: 'Готова', matched: 10, total: '136 826 ₽' },
 ] as const;
 
-const invoicePath = '/CustomerAccount/documents/invoice-demo.pdf';
+const invoicePath =
+  process.env['TEST_API'] === '1'
+    ? '/api/orders/853933/invoice/pdf'
+    : './documents/invoice-demo.pdf';
 const downloadButton = (page: Page) => page.getByRole('button', { name: /Скачать счёт/i });
 
 async function startPendingDownload(page: Page) {
@@ -163,31 +166,37 @@ test('Реквизиты открываются с клавиатуры, нач�
   await expect(payer).toBeFocused();
 });
 
-test('Поиск и фильтры меняют список, но сохраняют сумму и доступ к счёту', async ({ page }) => {
-  await openOrder(page);
-  const search = page.getByRole('searchbox');
-  const rows = page.locator('tbody tr:visible');
-  await search.fill('  demo-008  ');
-  await expect(rows).toHaveCount(1);
-  await expect(rows).toContainText('48 700 ₽');
-  await page.getByRole('button', { name: 'К позиции' }).click();
-  await expect(search).toHaveValue('');
-  await expect(rows).toHaveCount(1);
-  await expect(rows).toContainText('Ожидает подбора');
-  await expect(downloadButton(page)).toBeVisible();
-  await expect(page.getByRole('main')).toContainText('131 786 ₽');
-  await search.fill('несуществующий товар');
-  await expect(page.getByText('Товары не найдены')).toBeVisible();
-  await page.getByRole('button', { name: 'Показать все товары' }).click();
-  await expect(rows).toHaveCount(10);
-  await search.fill('Sinikon');
-  await expect(rows).toHaveCount(1);
-  await page.getByRole('button', { name: 'Очистить поиск' }).click();
-  await page.getByRole('button', { name: /Подобраны/ }).click();
-  await expect(rows).toHaveCount(9);
-  await page.emulateMedia({ media: 'print' });
-  await expect(rows).toHaveCount(10);
-});
+for (const width of [390, 768, 960, 961, 1440]) {
+  test(`Поиск и фильтры сохраняют сумму и доступ к счёту при ширине ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await openOrder(page);
+    const search = page.getByRole('searchbox');
+    const rows = page.locator('tbody tr:visible');
+    await search.fill('  demo-008  ');
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText('48 700 ₽');
+    await page.getByRole('button', { name: 'К позиции' }).click();
+    await expect(search).toHaveValue('');
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText('Ожидает подбора');
+    await expect(downloadButton(page)).toBeVisible();
+    await expect(page.getByRole('main')).toContainText('131 786 ₽');
+    await search.fill('несуществующий товар');
+    await expect(page.getByText('Товары не найдены')).toBeVisible();
+    await expect(rows).toHaveCount(0);
+    await page.getByRole('button', { name: 'Показать все товары' }).click();
+    await expect(rows).toHaveCount(10);
+    await search.fill('Sinikon');
+    await expect(rows).toHaveCount(1);
+    await page.getByRole('button', { name: 'Очистить поиск' }).click();
+    await page.getByRole('button', { name: /Подобраны/ }).click();
+    await expect(rows).toHaveCount(9);
+    await page.emulateMedia({ media: 'print' });
+    await expect(rows).toHaveCount(10);
+  });
+}
 
 test('Сценарий сбрасывает поиск и фильтр, неизвестный параметр открывает исходную заявку', async ({
   page,

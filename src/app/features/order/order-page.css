@@ -17,6 +17,9 @@ h1 {
   font-weight: 680;
   letter-spacing: -0.042em;
 }
+h1.load-error {
+  font-size: 1.25rem;
+}
 .overview {
   display: grid;
   grid-template-columns: minmax(0, 1.76fr) minmax(350px, 1fr);

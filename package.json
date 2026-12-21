@@ -8,6 +8,7 @@
   "scripts": {
     "start": "ng serve",
     "build": "ng build",
+    "build:api": "ng build --configuration production,api",
     "build:pages": "ng build --base-href /CustomerAccount/",
     "preview": "node scripts/preview.mjs",
     "test": "vitest run",

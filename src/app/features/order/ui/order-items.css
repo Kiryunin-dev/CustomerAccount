@@ -195,8 +195,10 @@ tbody tr:hover {
 .empty h3 {
   font-size: 1.02rem;
 }
-.filtered {
-  display: none;
+@media screen {
+  tbody tr.filtered {
+    display: none;
+  }
 }
 @media screen and (max-width: 1190px) {
   th,
@@ -278,9 +280,6 @@ tbody tr:hover {
   }
   tbody tr:hover:not(.pending) {
     background: white;
-  }
-  .filtered {
-    display: none;
   }
   td,
   td.requested,
@@ -385,9 +384,6 @@ tbody tr:hover {
   }
 }
 @media print {
-  .filtered {
-    display: table-row;
-  }
   .toolbar {
     padding: 9px;
   }
