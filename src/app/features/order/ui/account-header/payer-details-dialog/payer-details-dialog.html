@@ -10,15 +10,15 @@
     <span class="payer-avatar"><svg lucideBuilding2 [size]="20"></svg></span>
     {{ buyer.name }}
   </div>
-  <dl>
-    <dt>ИНН</dt>
-    <dd>{{ buyer.inn }}</dd>
-    <dt>КПП</dt>
-    <dd>{{ buyer.kpp }}</dd>
-    <dt>Адрес</dt>
-    <dd>{{ buyer.address }}</dd>
-    <dt>Эл. почта</dt>
-    <dd>{{ buyer.email }}</dd>
-  </dl>
+  <div class="details">
+    <div role="term" id="payer-inn" class="text-muted">ИНН</div>
+    <div role="definition" aria-labelledby="payer-inn">{{ buyer.inn }}</div>
+    <div role="term" id="payer-kpp" class="text-muted">КПП</div>
+    <div role="definition" aria-labelledby="payer-kpp">{{ buyer.kpp }}</div>
+    <div role="term" id="payer-address" class="text-muted">Адрес</div>
+    <div role="definition" aria-labelledby="payer-address">{{ buyer.address }}</div>
+    <div role="term" id="payer-email" class="text-muted">Эл. почта</div>
+    <div role="definition" aria-labelledby="payer-email">{{ buyer.email }}</div>
+  </div>
   <p class="mt-5 text-muted text-sm">{{ buyer.note }}</p>
 </dialog>

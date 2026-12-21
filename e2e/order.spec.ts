@@ -178,9 +178,14 @@ test('Реквизиты открываются с клавиатуры, нач�
   await expect(dialog).toBeVisible();
   await expect(dialog).toHaveAccessibleName('Реквизиты покупателя');
   await expect(dialog.getByRole('button', { name: 'Закрыть' })).toBeFocused();
-  await expect(dialog.getByText('0000000000', { exact: true })).toBeVisible();
-  await expect(dialog.getByText('000000000', { exact: true })).toBeVisible();
-  await expect(dialog).toContainText('buyer@example.com');
+  const inn = dialog.getByLabel('ИНН');
+  const kpp = dialog.getByLabel('КПП');
+  await expect(inn).toBeVisible();
+  await expect(inn).toHaveText('0000000000');
+  await expect(kpp).toBeVisible();
+  await expect(kpp).toHaveText('000000000');
+  await expect(dialog.getByLabel('Адрес')).toHaveText('Учебный адрес, дом 0');
+  await expect(dialog.getByLabel('Эл. почта')).toHaveText('buyer@example.com');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(payer).toBeFocused();
