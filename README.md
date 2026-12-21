@@ -109,7 +109,9 @@ Angular 21 даёт типизированные шаблоны, внедрен�
 1. Создайте **Empty project**, выберите **GitHub Repository**, вставьте полный URL публичного репозитория и нажмите **Deploy Repo**. Проверьте ветку `main` и примените изменения кнопкой **Deploy**.
 2. Railway обнаружит [Dockerfile](Dockerfile) в корне. Оставьте команды сборки и запуска без изменений. В настройках сервиса укажите **Healthcheck Path** `/health` и примените изменения. Сервер читает порт из `PORT`, по умолчанию в контейнере используется 8080.
 3. В **Networking → Generate Domain** выберите целевой порт сервиса (для этого проекта 8080). Проверьте [готовность](https://customeraccount-production.up.railway.app/health), откройте корень HTTPS-домена без авторизации и скачайте счёт. Для запуска тестов укажите адрес с завершающим слешем в `TEST_BASE_URL` и `TEST_API=1`.
-4. Для публикации из публичной ссылки без GitHub App после обновления `main` используйте [Deploy Latest Commit](https://docs.railway.com/deployments/deployment-actions) в палитре команд Railway. Автоматически обновляется резерв на Pages.
+4. Предоставьте [Railway App](https://github.com/apps/railway-app) доступ к этому репозиторию. В настройках сервиса **Source** подключите ветку `main` к окружению `production`, включите автоматическую публикацию и [Wait for CI](https://docs.railway.com/deployments/github-autodeploys). Эти настройки хранятся в Railway.
+
+После push в `main` Railway ждёт завершения [GitHub Actions](.github/workflows/pages.yml) для этого коммита. Задача `verify` проверяет код, запускает модульные тесты и Playwright для автономной версии. Параллельно `container` собирает Docker-образ и проверяет API и интерфейс в контейнере. Если тесты падают, Railway пропускает публикацию, и сайт продолжает работать на предыдущей версии. После успешного завершения workflow Railway собирает этот коммит и переводит трафик на новый контейнер после ответа `200` от `/health`.
 
 ## GitHub Pages
 
