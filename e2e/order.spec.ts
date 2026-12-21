@@ -155,9 +155,14 @@ test('Смена сценария обновляет URL, сумму и счёт
 test('Escape закрывает список сценариев без смены этапа и возвращает фокус', async ({ page }) => {
   await openOrder(page);
   const trigger = page.getByRole('button', { name: 'Демо-сценарий' });
+  const firstScenario = page.getByRole('button', { name: 'Получена', exact: true });
+
   await trigger.press('Enter');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(firstScenario).toBeVisible();
+
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Получена', exact: true })).toBeFocused();
+  await expect(firstScenario).toBeFocused();
 
   await page.keyboard.press('Escape');
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
