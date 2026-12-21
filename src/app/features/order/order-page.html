@@ -1,4 +1,4 @@
-@let order = facade.view();
+@let order = orderService.view();
 @if (order === 'loading' || order === 'error') {
   <main class="shell flex min-h-[78vh] items-center justify-center">
     <div class="panel flex w-full max-w-md flex-col items-center gap-4 p-7 text-center">
@@ -15,7 +15,7 @@
             Проверьте подключение к интернету или попробуйте ещё раз позже.
           </p>
         </div>
-        <button type="button" class="outline-button" (click)="facade.retryLoad()">
+        <button type="button" class="outline-button" (click)="orderService.retryLoad()">
           Повторить загрузку
         </button>
       }
@@ -25,7 +25,11 @@
   <button type="button" class="skip no-print" (click)="orderContent.focus()">
     Перейти к заявке
   </button>
-  <app-account-header [order]="order" (selected)="facade.selectScenario($event)" />
+  <app-account-header
+    [payer]="order.payer"
+    [scenario]="order.scenario"
+    (selected)="orderService.selectScenario($event)"
+  />
   <main class="shell" #orderContent tabindex="-1">
     <div class="page-title flex items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">

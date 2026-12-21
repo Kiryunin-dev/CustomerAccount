@@ -152,18 +152,57 @@ test('Смена сценария обновляет URL, сумму и счёт
   await expect(downloadButton(page)).toBeVisible();
 });
 
+test('Escape закрывает список сценариев без смены этапа и возвращает фокус', async ({ page }) => {
+  await openOrder(page);
+  const trigger = page.getByRole('button', { name: 'Демо-сценарий' });
+  await trigger.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Получена', exact: true })).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(trigger).toBeFocused();
+  await expect(page.locator('[aria-current="step"]')).toContainText('Частично готова');
+});
+
 test('Реквизиты открываются с клавиатуры, начальные нули ИНН и КПП сохранены', async ({ page }) => {
   await openOrder(page);
   const payer = page.getByRole('button', { name: 'Реквизиты покупателя' });
   await payer.press('Enter');
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAccessibleName('Реквизиты покупателя');
+  await expect(dialog.getByRole('button', { name: 'Закрыть' })).toBeFocused();
   await expect(dialog.getByText('0000000000', { exact: true })).toBeVisible();
   await expect(dialog.getByText('000000000', { exact: true })).toBeVisible();
   await expect(dialog).toContainText('buyer@example.com');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(payer).toBeFocused();
+});
+
+test('На узком экране реквизиты закрывают меню сценариев и открываются повторно', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openOrder(page);
+  const scenariosButton = page.getByRole('button', { name: 'Демо-сценарий' });
+  const payer = page.getByRole('button', { name: 'Реквизиты покупателя' });
+  const dialog = page.getByRole('dialog', { name: 'Реквизиты покупателя' });
+
+  await scenariosButton.click();
+  await expect(scenariosButton).toHaveAttribute('aria-expanded', 'true');
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await payer.click();
+    await expect(dialog).toBeInViewport({ ratio: 1 });
+    expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    await dialog.getByRole('button', { name: 'Закрыть' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(payer).toBeFocused();
+    // Пока диалог открыт, браузер скрывает от скринридера всё за его пределами.
+    await expect(scenariosButton).toHaveAttribute('aria-expanded', 'false');
+  }
 });
 
 for (const width of [390, 768, 960, 961, 1440]) {

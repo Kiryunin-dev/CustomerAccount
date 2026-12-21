@@ -72,6 +72,15 @@ svg {
   box-shadow: var(--shadow);
   min-width: 0;
 }
+.payer-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #e8efff;
+  color: var(--color-brand);
+  display: inline-grid;
+  place-items: center;
+}
 .outline-button {
   display: inline-flex;
   align-items: center;

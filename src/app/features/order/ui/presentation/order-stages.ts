@@ -1,4 +1,4 @@
-import type { ScenarioId } from '../domain/order';
+import type { ScenarioId } from '../../domain/order';
 
 export const stages = [
   {
@@ -22,25 +22,3 @@ export const stages = [
     description: 'Сверьте товары и реквизиты. Готовим итоговый счёт.',
   },
 ] as const satisfies readonly { id: ScenarioId; label: string; description: string }[];
-
-const format = new Intl.NumberFormat('ru-RU', {
-  style: 'currency',
-  currency: 'RUB',
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
-});
-export function rubles(kopecks: number): string {
-  return format.format(kopecks / 100);
-}
-
-const plural = new Intl.PluralRules('ru');
-export function positions(n: number): string {
-  switch (plural.select(n)) {
-    case 'one':
-      return 'позицию';
-    case 'few':
-      return 'позиции';
-    default:
-      return 'позиций';
-  }
-}

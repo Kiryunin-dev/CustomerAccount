@@ -31,8 +31,8 @@
               "assets": [{ "glob": "**/*", "input": "public", "ignore": ["documents/**"] }],
               "fileReplacements": [
                 {
-                  "replace": "src/app/features/order/data-access/order-source.ts",
-                  "with": "src/app/features/order/data-access/order-source.api.ts"
+                  "replace": "src/app/features/order/data-access/load-order.ts",
+                  "with": "src/app/features/order/data-access/load-order.api.ts"
                 }
               ]
             },

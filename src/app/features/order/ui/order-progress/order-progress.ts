@@ -6,8 +6,8 @@ import {
   LucideInfo,
   LucideArrowDown,
 } from '@lucide/angular';
-import type { OrderView } from '../domain/order';
-import { stages } from './presentation';
+import type { OrderView } from '../../domain/order';
+import { stages } from '../presentation/order-stages';
 
 @Component({
   selector: 'app-order-progress',
@@ -19,9 +19,12 @@ import { stages } from './presentation';
 export class OrderProgress {
   readonly order = input.required<OrderView>();
   readonly showPending = output<void>();
+
   protected readonly stages = stages;
+
   protected readonly current = computed(() =>
     stages.findIndex((stage) => stage.id === this.order().scenario),
   );
+
   protected readonly description = computed(() => stages[this.current()]?.description);
 }

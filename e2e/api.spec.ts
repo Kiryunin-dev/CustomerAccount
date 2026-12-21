@@ -67,6 +67,27 @@ test('Неизвестная заявка и её счёт возвращают 
   expect((await request.get('/documents/invoice-demo.pdf')).status()).toBe(404);
 });
 
+test('Смена сценария и возврат назад не запрашивают заявку повторно', async ({ page }) => {
+  let requests = 0;
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === orderPath) requests++;
+  });
+
+  await page.goto('./');
+  const invoice = page.getByText(`Счёт № ${order.invoice.number}`);
+  await expect(invoice).toBeVisible();
+
+  await page.getByRole('button', { name: 'Демо-сценарий' }).click();
+  await page.getByRole('button', { name: 'Готова', exact: true }).click();
+  await expect(page.getByText('Счёт готовится')).toBeVisible();
+  await expect(invoice).toBeHidden();
+
+  await page.goBack();
+  await expect(invoice).toBeVisible();
+  await expect(page.getByRole('button', { name: /Скачать счёт/ })).toBeEnabled();
+  expect(requests).toBe(1);
+});
+
 test('При ошибке загрузки заявки можно повторить запрос к API', async ({ page }) => {
   let release!: () => void;
   const gate = new Promise<void>((resolve) => (release = resolve));

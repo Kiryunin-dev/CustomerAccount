@@ -16,19 +16,21 @@ import {
   LucideRotateCcw,
 } from '@lucide/angular';
 import { finalize, type Subscription } from 'rxjs';
-import { InvoiceDownloadService } from '../data-access/invoice-download.service';
-import { InvalidInvoicePdf } from '../data-access/invoice-pdf';
-import type { Invoice, OrderView } from '../domain/order';
-import { rubles, positions } from './presentation';
+import { InvoiceDownloadService } from '../../data-access/invoice-download.service';
+import { InvalidInvoicePdf } from '../../data-access/invoice-pdf';
+import type { Invoice, OrderView } from '../../domain/order';
+import { rubles, positions } from '../presentation/formatters';
 
 function downloadErrorMessage(error: unknown): string {
   if (error instanceof InvalidInvoicePdf) {
     return 'Получен пустой или неполный PDF. Запросите файл ещё раз.';
   }
+
   if (error instanceof HttpErrorResponse) {
     if (error.status === 0) return 'Нет ответа от сервера. Проверьте подключение к интернету.';
     if (error.status === 404) return 'Файл счёта не найден. Повторите попытку позже.';
   }
+
   return 'Не удалось скачать счёт. Попробуйте ещё раз.';
 }
 
@@ -41,15 +43,18 @@ function downloadErrorMessage(error: unknown): string {
 })
 export class InvoicePanel implements OnChanges, OnDestroy {
   readonly order = input.required<OrderView>();
+
   protected readonly rubles = rubles;
   protected readonly positions = positions;
+
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
+
   private readonly downloads = inject(InvoiceDownloadService);
   private request?: Subscription;
 
   ngOnChanges(): void {
-    // У новой версии предложения может быть другой счёт.
+    // При смене сценария старый счёт уже не соответствует товарам на экране.
     this.request?.unsubscribe();
     this.error.set(null);
   }

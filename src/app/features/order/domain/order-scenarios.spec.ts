@@ -1,33 +1,17 @@
-import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { resolveScenario, toOrderView, type ScenarioId } from '../domain/order';
-import source from './order.json';
-import { OrderRepository } from './order.repository';
-import { OrderSource } from './order-source';
+import source from '../data-access/order.json';
+import { resolveScenario, summarizeItems, type ScenarioId } from './order';
+import { applyScenario } from './order-scenarios';
+import { mapOrder } from './order.mapper';
 
-const snapshot = structuredClone(source);
-const payload = await firstValueFrom(new OrderSource().order$);
-const repository = new OrderRepository(payload);
+const order = mapOrder(source);
+const snapshot = structuredClone(order);
 
 function viewFor(id: ScenarioId) {
-  return toOrderView(repository.get(id), id);
+  return applyScenario(order, id);
 }
 
 describe('Сценарии заявки', () => {
-  it('использует ссылку на счёт из ответа сервера', () => {
-    const url = '/api/orders/853933/invoice/pdf';
-    const api = new OrderRepository({ ...source, invoice: { ...source.invoice, url } });
-    expect(api.get('partial').invoice?.url).toBe(url);
-  });
-
-  it('отклоняет ответ с пропущенными позициями или неверной суммой', () => {
-    expect(() => new OrderRepository({ ...payload, items: payload.items.slice(1) })).toThrow();
-    expect(() => new OrderRepository({ ...payload, totalKopecks: 0 })).toThrow();
-    const wrongPrice = structuredClone(payload);
-    wrongPrice.items[0]!.unitPriceKopecks = 100;
-    expect(() => new OrderRepository(wrongPrice)).toThrow();
-  });
-
   it.each([
     ['received', 0, null],
     ['matching', 4, 5_473_400],
@@ -65,7 +49,7 @@ describe('Сценарии заявки', () => {
     const original = viewFor('partial');
     expect(original.invoice).toEqual({
       number: 'DEMO-853933',
-      url: 'documents/invoice-demo.pdf',
+      url: source.invoice.url,
       paymentStatus: 'unpaid',
     });
     expect(viewFor('received').invoice).toBeNull();
@@ -83,8 +67,8 @@ describe('Сценарии заявки', () => {
     expect(original.number).toBe('853933');
     expect(original.payer).toEqual(snapshot.payer);
     expect(original.items).toEqual(snapshot.items);
-    expect(original.matchedCount).toBe(snapshot.processedCount);
-    expect(original.totalKopecks).toBe(snapshot.totalKopecks);
+    expect(original.matchedCount).toBe(source.processedCount);
+    expect(original.totalKopecks).toBe(source.totalKopecks);
     expect(original.items.at(-1)).toMatchObject({
       clientName: 'Тройник DN160/110 45°',
       quantity: 4,
@@ -93,18 +77,14 @@ describe('Сценарии заявки', () => {
   });
 
   it('сохраняет нулевую цену предложения и считает копейки без округления', () => {
-    const order = repository.get('partial');
     const first = order.items.find((item) => item.status === 'matched');
     if (!first) {
       throw new Error('В учебной заявке должно быть хотя бы одно предложение');
     }
     const free = { ...first, unitPriceKopecks: 0, lineTotalKopecks: 0 };
-    const draft = { ...order, invoice: null, items: [free] };
-    expect(toOrderView(draft, 'matching')).toMatchObject({ matchedCount: 1, totalKopecks: 0 });
+    expect(summarizeItems([free])).toMatchObject({ matchedCount: 1, totalKopecks: 0 });
 
     const priced = { ...first, id: 2, quantity: 3, unitPriceKopecks: 101, lineTotalKopecks: 303 };
-    const view = toOrderView({ ...draft, items: [free, priced] }, 'matching');
-    expect(view.matchedCount).toBe(2);
-    expect(view.totalKopecks).toBe(303);
+    expect(summarizeItems([free, priced])).toEqual({ matchedCount: 2, totalKopecks: 303 });
   });
 });

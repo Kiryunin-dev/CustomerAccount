@@ -61,12 +61,28 @@ export interface OrderView extends Order {
   readonly totalKopecks: number | null;
 }
 
-export function toOrderView(order: Order, scenario: ScenarioId): OrderView {
-  const matched = order.items.filter((item) => item.status === 'matched');
-  // Отсутствие предложений отличается от предложения с нулевой ценой.
+export function asPending(item: RequestedItem): PendingItem {
+  return {
+    id: item.id,
+    clientName: item.clientName,
+    quantity: item.quantity,
+    unit: item.unit,
+    status: 'pending',
+    supplierName: null,
+    supplierSku: null,
+    unitPriceKopecks: null,
+    lineTotalKopecks: null,
+    shippingEta: null,
+  };
+}
+
+export function summarizeItems(items: readonly OrderItem[]) {
+  const matched = items.filter((item) => item.status === 'matched');
+
+  // Пока нет ни одной цены, показываем «Уточняется». Ноль остаётся допустимой ценой.
   const totalKopecks = matched.length
     ? matched.reduce((sum, item) => sum + item.lineTotalKopecks, 0)
     : null;
 
-  return { ...order, scenario, matchedCount: matched.length, totalKopecks };
+  return { matchedCount: matched.length, totalKopecks };
 }

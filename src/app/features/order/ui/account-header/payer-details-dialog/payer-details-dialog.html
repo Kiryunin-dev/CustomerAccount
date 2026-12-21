@@ -1,0 +1,24 @@
+<dialog #dialog aria-labelledby="payer-title" class="panel" closedby="any">
+  <div class="flex justify-between items-center gap-2">
+    <h2 id="payer-title">Реквизиты покупателя</h2>
+    <button type="button" aria-label="Закрыть" (click)="dialog.close()" class="icon-button">
+      <svg lucideX [size]="20"></svg>
+    </button>
+  </div>
+  @let buyer = payer();
+  <div class="flex items-center gap-3 my-5 font-semibold">
+    <span class="payer-avatar"><svg lucideBuilding2 [size]="20"></svg></span>
+    {{ buyer.name }}
+  </div>
+  <dl>
+    <dt>ИНН</dt>
+    <dd>{{ buyer.inn }}</dd>
+    <dt>КПП</dt>
+    <dd>{{ buyer.kpp }}</dd>
+    <dt>Адрес</dt>
+    <dd>{{ buyer.address }}</dd>
+    <dt>Эл. почта</dt>
+    <dd>{{ buyer.email }}</dd>
+  </dl>
+  <p class="mt-5 text-muted text-sm">{{ buyer.note }}</p>
+</dialog>

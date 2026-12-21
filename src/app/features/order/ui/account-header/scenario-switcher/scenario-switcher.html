@@ -1,0 +1,25 @@
+<button
+  #trigger
+  type="button"
+  class="outline-button"
+  (click)="expanded.set(!expanded())"
+  [attr.aria-expanded]="expanded()"
+  aria-label="Демо-сценарий"
+  aria-controls="scenarios"
+>
+  <svg lucideSlidersHorizontal [size]="16"></svg>
+  <span>Демо<span class="long">-сценарий</span></span>
+  <svg lucideChevronDown [size]="15" [class.rotate-180]="expanded()"></svg>
+</button>
+<div [hidden]="!expanded()" id="scenarios" class="scenario-menu panel">
+  <h2>Демо-сценарий</h2>
+  <p>Посмотрите заявку на разных этапах</p>
+  @for (stage of stages; track stage.id) {
+    <button type="button" (click)="choose(stage.id)" [attr.aria-pressed]="scenario() === stage.id">
+      {{ stage.label }}
+      @if (scenario() === stage.id) {
+        <svg lucideCheck [size]="18"></svg>
+      }
+    </button>
+  }
+</div>

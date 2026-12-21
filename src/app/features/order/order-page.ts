@@ -7,12 +7,12 @@ import {
   signal,
 } from '@angular/core';
 import { LucideCheck, LucideCopy, LucideLoaderCircle, LucidePrinter } from '@lucide/angular';
-import { OrderFacade } from './data-access/order.facade';
-import { AccountHeader } from './ui/account-header';
-import { OrderProgress } from './ui/order-progress';
-import { InvoicePanel } from './ui/invoice-panel';
-import { OrderItems } from './ui/order-items';
-import { stages } from './ui/presentation';
+import { OrderService } from './data-access/order.service';
+import { AccountHeader } from './ui/account-header/account-header';
+import { OrderProgress } from './ui/order-progress/order-progress';
+import { InvoicePanel } from './ui/invoice-panel/invoice-panel';
+import { OrderItems } from './ui/order-items/order-items';
+import { stages } from './ui/presentation/order-stages';
 
 @Component({
   selector: 'app-root',
@@ -27,22 +27,26 @@ import { stages } from './ui/presentation';
     LucideCheck,
     LucideLoaderCircle,
   ],
-  providers: [OrderFacade],
+  providers: [OrderService],
   templateUrl: './order-page.html',
   styleUrl: './order-page.css',
 })
 export class OrderPage {
-  protected readonly facade = inject(OrderFacade);
+  protected readonly orderService = inject(OrderService);
+  protected readonly notice = signal('');
+
   protected readonly status = computed(() => {
-    const order = this.facade.view();
+    const order = this.orderService.view();
     if (typeof order === 'string') return '';
     return stages.find((stage) => stage.id === order.scenario)?.label;
   });
-  protected readonly notice = signal('');
-  private timer?: ReturnType<typeof setTimeout>;
+
+  private noticeTimer?: ReturnType<typeof setTimeout>;
+
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.noticeTimer));
   }
+
   protected async copyNumber(number: string): Promise<void> {
     try {
       await navigator.clipboard.writeText(number);
@@ -50,9 +54,11 @@ export class OrderPage {
     } catch {
       this.notice.set('Скопируйте номер вручную');
     }
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.notice.set(''), 2400);
+
+    clearTimeout(this.noticeTimer);
+    this.noticeTimer = setTimeout(() => this.notice.set(''), 2400);
   }
+
   protected print(): void {
     window.print();
   }

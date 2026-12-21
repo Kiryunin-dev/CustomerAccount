@@ -1,0 +1,25 @@
+dialog {
+  width: min(430px, calc(100vw - 32px));
+  margin: auto;
+  padding: 22px 24px;
+  color: inherit;
+  box-shadow: 0 22px 90px #0e20472b;
+}
+dialog::backdrop {
+  background: #07162e66;
+  backdrop-filter: blur(3px);
+}
+dl {
+  display: grid;
+  grid-template-columns: minmax(74px, 0.7fr) 2fr;
+  gap: 12px;
+  border-block: 1px solid var(--color-rule);
+  padding-block: 16px;
+}
+dt {
+  color: var(--color-muted);
+}
+dd {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}

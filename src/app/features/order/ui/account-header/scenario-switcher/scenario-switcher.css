@@ -1,0 +1,75 @@
+:host {
+  display: block;
+  position: relative;
+  padding-right: 23px;
+  border-right: 1px solid var(--color-rule);
+}
+.outline-button {
+  font-weight: 500;
+  min-height: 36px;
+  border-radius: 9px;
+  padding: 8px 12px;
+}
+.scenario-menu {
+  position: absolute;
+  right: 22px;
+  top: calc(100% + 10px);
+  width: min(300px, calc(100vw - 32px));
+  padding: 10px;
+  z-index: 5;
+  box-shadow: 0 12px 40px #1e345323;
+}
+.scenario-menu h2 {
+  margin: 8px 10px 4px;
+  font-size: 1rem;
+}
+.scenario-menu p {
+  margin: 0 10px 10px;
+  font-size: 0.78rem;
+  color: var(--color-muted);
+}
+.scenario-menu button {
+  border-radius: 8px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 510;
+  padding: 11px 12px;
+}
+.scenario-menu button:hover {
+  background: #f4f6fb;
+}
+.scenario-menu button[aria-pressed='true'] {
+  background: #eaf1ff;
+  color: #154ec7;
+}
+@media (max-width: 800px) {
+  :host {
+    border: 0;
+    padding: 0;
+  }
+  .long {
+    display: none;
+  }
+  .scenario-menu {
+    right: -52px;
+  }
+  .outline-button {
+    gap: 6px;
+    padding: 7px 9px;
+  }
+}
+@media (max-width: 520px) {
+  .outline-button {
+    font-size: 0.77rem;
+  }
+  .scenario-menu {
+    right: -45px;
+  }
+}
+@media (max-width: 365px) {
+  .outline-button svg:first-child {
+    display: none;
+  }
+}

@@ -1,0 +1,25 @@
+<header>
+  <div class="shell flex items-center justify-between gap-2">
+    <div class="flex items-center">
+      <div class="brand flex items-center gap-2.5">
+        <img src="brand.svg" alt="" width="34" height="36" />СнабКомплект
+      </div>
+      <span class="subtitle">Кабинет покупателя</span>
+    </div>
+    <div class="flex items-center gap-4 md:gap-6 no-print">
+      <app-scenario-switcher [scenario]="scenario()" (selected)="selected.emit($event)" />
+      <button
+        class="buyer flex items-center gap-2.5"
+        type="button"
+        aria-haspopup="dialog"
+        (click)="details.open()"
+        title="Реквизиты покупателя"
+      >
+        <span class="payer-avatar"><svg lucideBuilding2 [size]="19"></svg></span>
+        <span class="buyer-name">{{ payer().name }} <span>Реквизиты покупателя</span></span>
+        <svg lucideChevronDown [size]="16" class="text-muted"></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<app-payer-details-dialog #details [payer]="payer()" />

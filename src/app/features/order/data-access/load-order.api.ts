@@ -1,14 +1,13 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
-import { tap } from 'rxjs';
-import type { OrderPayload } from './order.repository';
+import { inject } from '@angular/core';
+import { tap, type Observable } from 'rxjs';
+import type { OrderPayload } from '../domain/order.mapper';
 
 const orderNumber = '853933';
 const orderPath = `/api/orders/${orderNumber}`;
 
-@Injectable({ providedIn: 'root' })
-export class OrderSource {
-  readonly order$ = inject(HttpClient)
+export function loadOrder(): Observable<OrderPayload> {
+  return inject(HttpClient)
     .get<OrderPayload>(orderPath, { timeout: 20_000 })
     .pipe(
       tap(({ number, invoice }) => {

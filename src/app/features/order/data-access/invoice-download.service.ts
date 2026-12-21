@@ -19,6 +19,7 @@ export class InvoiceDownloadService {
   private save(file: Blob, filename: string): void {
     const link = this.document.createElement('a');
     const url = URL.createObjectURL(file);
+
     try {
       link.href = url;
       link.download = filename;
@@ -27,6 +28,7 @@ export class InvoiceDownloadService {
       link.click();
     } finally {
       link.remove();
+
       // Даём браузеру начать скачивание до освобождения URL.
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }

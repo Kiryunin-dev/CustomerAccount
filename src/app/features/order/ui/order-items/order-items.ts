@@ -14,8 +14,8 @@ import {
   LucidePackageSearch,
   LucideTruck,
 } from '@lucide/angular';
-import type { OrderView, OrderItem } from '../domain/order';
-import { rubles } from './presentation';
+import type { OrderView, OrderItem } from '../../domain/order';
+import { rubles } from '../presentation/formatters';
 
 type Filter = 'all' | OrderItem['status'];
 
@@ -32,13 +32,15 @@ function normalize(value: string): string {
 })
 export class OrderItems {
   readonly order = input.required<OrderView>();
+
   protected readonly rubles = rubles;
-  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+
   protected readonly search = linkedSignal({ source: this.order, computation: () => '' });
   protected readonly filter = linkedSignal<OrderView, Filter>({
     source: this.order,
     computation: () => 'all',
   });
+
   protected readonly filters = computed(() => {
     const { items, matchedCount } = this.order();
     return [
@@ -47,30 +49,37 @@ export class OrderItems {
       { id: 'pending', label: 'В подборе', count: items.length - matchedCount },
     ] as const;
   });
+
+  // При печати нужны все позиции, поэтому фильтр только скрывает строки на экране.
   protected readonly rows = computed(() => {
     const term = normalize(this.search());
     const filter = this.filter();
+
     return this.order().items.map((item) => {
-      const visible =
-        (filter === 'all' || item.status === filter) &&
-        (!term ||
-          normalize([item.clientName, item.supplierName, item.supplierSku].join(' ')).includes(
-            term,
-          ));
+      const matchesFilter = filter === 'all' || item.status === filter;
+      const searchText = [item.clientName, item.supplierName, item.supplierSku].join(' ');
+      const matchesSearch = !term || normalize(searchText).includes(term);
       const [eta, condition] =
         item.shippingEta?.replace(/(\d)-(\d)/, '$1–$2').split(' после ') ?? [];
-      return { item, visible, eta, condition };
+
+      return { item, visible: matchesFilter && matchesSearch, eta, condition };
     });
   });
+
   protected readonly visibleCount = computed(() => this.rows().filter((row) => row.visible).length);
+
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+
   protected reset(): void {
     this.filter.set('all');
     this.search.set('');
     this.heading().nativeElement.focus({ preventScroll: true });
   }
+
   showPending(): void {
     this.search.set('');
     this.filter.set('pending');
+
     const title = this.heading().nativeElement;
     title.focus({ preventScroll: true });
     title.scrollIntoView({
