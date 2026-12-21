@@ -28,7 +28,7 @@ li {
   font-size: 0.84rem;
   line-height: 1.35;
   font-weight: 540;
-  color: #5c6e86;
+  color: var(--color-muted);
 }
 .point {
   width: 34px;
@@ -36,9 +36,9 @@ li {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #f0f3f7;
-  color: #78869b;
-  border: 1px solid #e1e6ee;
+  background: var(--color-subtle);
+  color: var(--color-muted);
+  border: 1px solid var(--color-rule);
 }
 li:not(:last-child)::after {
   content: '';
@@ -47,34 +47,33 @@ li:not(:last-child)::after {
   height: 2px;
   left: calc(50% + 25px);
   width: calc(100% - 50px);
-  background: #e1e6ee;
+  background: var(--color-rule);
 }
 li.done::after {
-  background: #38b88d;
+  background: var(--color-step-line);
 }
 .done {
-  color: #273751;
+  color: var(--color-body);
 }
-.done .point {
-  background: #12a576;
-  color: white;
+.done .point,
+.current .point {
+  color: var(--color-on-primary);
   border: 0;
 }
+.done .point {
+  background: var(--color-step-done);
+}
 .current:not(.done) {
-  color: #1b58d9;
+  color: var(--color-link);
   font-weight: 650;
 }
 .current:not(.done) .point {
-  background: var(--color-brand);
-  box-shadow: 0 0 0 5px #e6eeff;
-  color: white;
-  border: 0;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 5px var(--color-accent-soft);
 }
 .hint {
-  background: #f2f6ff;
   padding: 13px 15px;
   border-radius: 11px;
-  color: #344969;
   font-size: 0.845rem;
   line-height: 1.55;
 }
@@ -82,7 +81,7 @@ li.done::after {
   margin-left: auto;
   align-self: center;
   font-weight: 590;
-  color: #1e54ca;
+  color: var(--color-link);
   padding: 6px 0;
 }
 .hint button:hover {

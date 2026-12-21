@@ -2,7 +2,7 @@
 <section class="panel flex flex-col justify-between h-full" aria-labelledby="invoice-title">
   <img src="invoice.svg" alt="" class="art" width="200" height="174" />
   <div class="summary">
-    <h2 id="invoice-title">
+    <h2 id="invoice-title" class="text-body">
       @if (offer.totalKopecks !== null) {
         Сумма за {{ offer.matchedCount }} {{ positions(offer.matchedCount) }}
       } @else {
@@ -15,7 +15,7 @@
       <p class="unknown">Уточняется</p>
     }
     @if (offer.invoice; as invoice) {
-      <div class="details">
+      <div class="details text-body">
         <span>Счёт № {{ invoice.number }}</span>
         @if (invoice.paymentStatus === 'unpaid') {
           <span class="tag tag-gold"><span class="dot"></span>Не оплачен</span>
@@ -24,7 +24,7 @@
         }
       </div>
     } @else {
-      <p class="details">
+      <p class="details text-body">
         {{
           offer.scenario === 'ready'
             ? 'Подобраны все товары'
@@ -39,7 +39,7 @@
     <div>
       <button
         type="button"
-        class="action no-print"
+        class="action text-on-primary no-print"
         [disabled]="loading()"
         [attr.aria-busy]="loading()"
         [attr.aria-describedby]="error() ? 'invoice-error invoice-notice' : 'invoice-notice'"
@@ -50,12 +50,13 @@
         } @else if (error()) {
           <svg lucideRotateCcw [size]="18"></svg> Повторить скачивание
         } @else {
-          <svg lucideDownload [size]="19"></svg> Скачать счёт <span>PDF</span>
+          <svg lucideDownload [size]="19"></svg> Скачать счёт
+          <span class="bg-action-badge">PDF</span>
         }
       </button>
       <span class="sr-only" role="status">{{ loading() ? 'Скачиваем PDF-счёт' : '' }}</span>
       @if (error(); as message) {
-        <p id="invoice-error" role="alert" class="download-error no-print">
+        <p id="invoice-error" role="alert" class="download-error bg-error-soft text-error no-print">
           <svg lucideCircleAlert [size]="16"></svg>{{ message }}
         </p>
       }
@@ -64,7 +65,7 @@
       </p>
     </div>
   } @else {
-    <p class="action waiting">
+    <p class="action waiting bg-invoice-waiting text-body">
       <svg lucideFileText [size]="18"></svg
       >{{ offer.scenario === 'received' ? 'Счёт ещё не выставлен' : 'Счёт готовится' }}
     </p>

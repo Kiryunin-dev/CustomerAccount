@@ -59,7 +59,13 @@
         <tr [class.filtered]="!row.visible" [class.pending]="item.status === 'pending'">
           <td class="requested">
             <div class="product">
-              <img [src]="'products/' + item.id + '.svg'" alt="" width="50" height="50" />
+              <img
+                class="bg-product-image"
+                [src]="'products/' + item.id + '.svg'"
+                alt=""
+                width="50"
+                height="50"
+              />
               <div><span class="field">Вы запросили</span>{{ item.clientName }}</div>
             </div>
           </td>

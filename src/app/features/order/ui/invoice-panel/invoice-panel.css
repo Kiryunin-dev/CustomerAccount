@@ -6,16 +6,16 @@ section {
   isolation: isolate;
   overflow: hidden;
   padding: 23px 25px 22px;
-  background: linear-gradient(112deg, #f8fbff 1%, #edf4ff 57%, #dceaff);
-  border-color: #d6e3fc;
+  background: var(--background-image-invoice);
+  border-color: var(--color-invoice-border);
 }
 section::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: radial-gradient(#91b5f476 1px, transparent 1.1px) 0 0/13px 13px;
-  mask-image: linear-gradient(to left, #000, transparent 58%);
+  background: radial-gradient(var(--color-invoice-dot) 1px, transparent 1.1px) 0 0/13px 13px;
+  mask-image: linear-gradient(to left, currentColor, transparent 58%);
 }
 .art {
   position: absolute;
@@ -32,7 +32,6 @@ h2 {
   font-size: 0.94rem;
   letter-spacing: -0.019em;
   font-weight: 550;
-  color: #485d7c;
 }
 .amount,
 .unknown {
@@ -52,7 +51,6 @@ h2 {
   flex-wrap: wrap;
   font-size: 0.81rem;
   font-weight: 500;
-  color: #435670;
 }
 .tag {
   font-size: 0.745rem;
@@ -74,29 +72,25 @@ h2 {
 }
 button.action {
   display: flex;
-  background: linear-gradient(175deg, #2968f2, #1855e4);
-  color: white;
-  box-shadow:
-    0 2px 3px #145cea21,
-    inset 0 1px 0 #ffffff17;
+  background: var(--background-image-action);
+  box-shadow: var(--shadow-action);
 }
 button.action:disabled {
-  background: #355eb6;
+  background: var(--color-action-disabled);
   cursor: progress;
 }
 button.action:hover:enabled {
-  background: #124cd7;
-  box-shadow: 0 4px 10px #164eeb30;
+  background: var(--color-action-hover);
+  box-shadow: var(--shadow-action-hover);
 }
 button.action:active:enabled {
-  background: #113db2;
+  background: var(--color-action-active);
 }
 button.action span {
   font-size: 0.68rem;
   letter-spacing: 0.015em;
   padding: 3px 6px;
   border-radius: 5px;
-  background: #ffffff30;
 }
 .download-error {
   display: flex;
@@ -105,8 +99,6 @@ button.action span {
   margin-top: 10px;
   padding: 10px 12px;
   border-radius: 9px;
-  background: #fff1ef;
-  color: #982b21;
   font-size: 0.815rem;
   line-height: 1.4;
 }
@@ -115,8 +107,6 @@ button.action span {
 }
 .waiting {
   display: flex;
-  background: #ffffffb3;
-  color: #4e6386;
   font-size: 0.85rem;
 }
 @media (max-width: 1230px) and (min-width: 851px) {

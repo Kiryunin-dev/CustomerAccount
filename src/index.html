@@ -1,11 +1,24 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="scheme-light dark:scheme-dark">
   <head>
     <meta charset="utf-8" />
     <title>Заявка № 853933 · СнабКомплект</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Применяем тему до первой отрисовки, пока Angular ещё загружается.
+      {
+        let dark = matchMedia('(prefers-color-scheme: dark)').matches;
+        try {
+          const theme = localStorage.getItem('customer-account.theme');
+          if (theme === 'light' || theme === 'dark') dark = theme === 'dark';
+        } catch {
+          // Если хранилище недоступно, оставляем системную тему.
+        }
+        document.documentElement.classList.toggle('dark', dark);
+      }
+    </script>
     <meta name="robots" content="noindex,nofollow" />
     <link rel="icon" type="image/svg+xml" href="brand.svg" />
   </head>

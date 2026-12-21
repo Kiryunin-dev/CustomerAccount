@@ -20,7 +20,7 @@ h2:focus {
   display: flex;
   gap: 2px;
   padding: 4px;
-  background: #f1f4f8;
+  background: var(--color-subtle);
   border-radius: 10px;
 }
 .filter button {
@@ -36,19 +36,17 @@ h2:focus {
   font-size: 0.82rem;
 }
 .filter button span {
-  color: #596980;
+  color: var(--color-muted);
   font-variant-numeric: tabular-nums;
   font-size: 0.77rem;
 }
 .filter button:hover {
-  color: #1d50b3;
+  color: var(--color-link);
 }
 .filter button[aria-pressed='true'] {
-  background: white;
-  color: #1c59dd;
-  box-shadow:
-    0 1px 3px #1c386c20,
-    0 0 0 1px #23458f08;
+  background: var(--color-filter-active);
+  color: var(--color-link);
+  box-shadow: var(--shadow-filter);
 }
 .filter button[aria-pressed='true'] span {
   color: inherit;
@@ -62,14 +60,14 @@ h2:focus {
   max-width: 252px;
   width: 26%;
   padding: 0 12px;
-  border: 1px solid #dfe4ed;
+  border: 1px solid var(--color-search-border);
   border-radius: 10px;
-  color: #79879c;
+  color: var(--color-muted);
   min-height: 39px;
 }
 .search:focus-within {
-  border-color: #4980e8;
-  box-shadow: 0 0 0 3px #3678ff1a;
+  border-color: var(--color-search-focus);
+  box-shadow: var(--shadow-search);
 }
 input {
   width: 100%;
@@ -80,7 +78,7 @@ input {
   font-size: 0.84rem;
 }
 input::placeholder {
-  color: #687891;
+  color: var(--color-muted);
 }
 input::-webkit-search-cancel-button {
   display: none;
@@ -99,14 +97,14 @@ table {
 th,
 td {
   padding: 16px 13px;
-  border-top: 1px solid #e8ecf2;
+  border-top: 1px solid var(--color-rule);
   overflow-wrap: anywhere;
   vertical-align: middle;
 }
 th {
-  background: #f8f9fc;
+  background: var(--color-table-head);
   padding-block: 12px;
-  color: #596981;
+  color: var(--color-muted);
   font-weight: 540;
   font-size: 0.8rem;
 }
@@ -128,7 +126,6 @@ th span {
   object-fit: contain;
   flex: none;
   border-radius: 11px;
-  background: #f4f6f9;
   padding: 3px;
 }
 .offer {
@@ -167,7 +164,7 @@ td.offer {
 .sub {
   display: block;
   font-weight: 400;
-  color: #64738a;
+  color: var(--color-muted);
   font-size: 0.775rem;
   margin-top: 3px;
 }
@@ -175,14 +172,14 @@ td.offer {
   display: none;
 }
 .missing {
-  color: #73829a;
+  color: var(--color-muted);
   font-weight: 400;
 }
 .pending {
-  background: #fffcf5;
+  background: var(--color-pending);
 }
 tbody tr:hover {
-  background: #f7faff;
+  background: var(--color-hover);
 }
 .empty {
   border-top: 1px solid var(--color-rule);
@@ -243,13 +240,13 @@ tbody tr:hover {
   }
   .search {
     width: 100%;
-    background: white;
+    background: var(--color-surface);
   }
   .filter {
     grid-row: 2;
     grid-column: 1/-1;
     width: fit-content;
-    background: #e8ecf3;
+    background: var(--color-filter-mobile);
   }
   thead {
     position: absolute;
@@ -272,14 +269,14 @@ tbody tr:hover {
     grid-template-columns: 0.8fr 1.2fr 1.2fr;
     grid-template-rows: auto 1fr auto auto;
     border: 1px solid var(--color-rule);
-    background: white;
+    background: var(--color-surface);
     border-radius: 15px;
-    box-shadow: var(--shadow);
+    box-shadow: var(--shadow-panel);
     padding: 16px;
     gap: 14px 6px;
   }
   tbody tr:hover:not(.pending) {
-    background: white;
+    background: var(--color-surface);
   }
   td,
   td.requested,
@@ -308,7 +305,7 @@ tbody tr:hover {
   .field {
     display: block;
     font-size: 0.735rem;
-    color: #596981;
+    color: var(--color-muted);
     font-weight: 440;
     margin-bottom: 3px;
   }

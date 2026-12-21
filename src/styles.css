@@ -1,21 +1,88 @@
 @import 'tailwindcss' source('./');
 @import '@fontsource-variable/inter';
 
-@theme {
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Утилиты scheme-light и dark:scheme-dark задают палитру для всей страницы. */
+@theme static {
   --font-sans: 'Inter Variable', Arial, sans-serif;
-  --color-brand: #225fea;
-  --color-ink: #142139;
-  --color-muted: #56667d;
-  --color-rule: #e2e7ef;
+
+  /* Поверхности, текст и навигация */
+  --color-canvas: light-dark(#f4f6fa, #0e1625);
+  --color-surface: light-dark(#fff, #182335);
+  --color-subtle: light-dark(#f1f4f8, #101b2c);
+  --color-hover: light-dark(#f4f7fc, #21324a);
+  --color-ink: light-dark(#142139, #eef4ff);
+  --color-body: light-dark(#35445d, #d0dbee);
+  --color-muted: light-dark(#56667d, #aebfd7);
+  --color-rule: light-dark(#e2e7ef, #2d3e56);
+  --color-primary: #225fea;
+  --color-on-primary: #fff;
+  --color-brand: light-dark(var(--color-primary), #8cb8ff);
+  --color-link: light-dark(#1e54ca, #9bc2ff);
+  --color-accent-soft: light-dark(#e8efff, #223b61);
+  --color-sun: var(--color-amber-300);
+  --color-backdrop: light-dark(#07162e66, #020617a6);
+  --color-focus: light-dark(#3777f5, #9bc2ff);
+  --color-selection: light-dark(#cee1ff, #365784);
+  --color-control-border: light-dark(#dce2eb, #40516a);
+  --color-control-hover: light-dark(#b8c6dd, #617b9f);
+
+  /* Статусы и ход обработки */
+  --color-success: light-dark(#047351, #74ebbf);
+  --color-success-soft: light-dark(#dbf8ed, #103f39);
+  --color-warning: light-dark(#975205, #ffcf81);
+  --color-warning-soft: light-dark(#fff2d6, #49341f);
+  --color-warning-dot: #e8930c;
+  --color-error: light-dark(#982b21, #ffc1b8);
+  --color-error-soft: light-dark(#fff1ef, #4a272e);
+  --color-step-done: #12a576;
+  --color-step-line: #38b88d;
+  --color-hint: light-dark(#f2f6ff, #1e324e);
+
+  /* Товары и поиск */
+  --color-filter-mobile: light-dark(#e8ecf3, #1a283d);
+  --color-filter-active: light-dark(#fff, #2a405f);
+  --color-search-border: light-dark(#dfe4ed, #40516a);
+  --color-search-focus: #4980e8;
+  --color-table-head: light-dark(#f8f9fc, #141f31);
+  --color-product-image: light-dark(#f4f6f9, #2d3e56);
+  --color-pending: light-dark(#fffcf5, #262831);
+
+  /* Счёт и кнопка скачивания */
+  --background-image-invoice: linear-gradient(
+    112deg,
+    light-dark(#f8fbff, #192941) 1%,
+    light-dark(#edf4ff, #1d3252) 57%,
+    light-dark(#dceaff, #234474)
+  );
+  --color-invoice-border: light-dark(#d6e3fc, #344f76);
+  --color-invoice-dot: #91b5f476;
+  --color-invoice-waiting: light-dark(#ffffffb3, #101b2c99);
+  --background-image-action: linear-gradient(175deg, #2968f2, #1855e4);
+  --color-action-disabled: #355eb6;
+  --color-action-hover: #124cd7;
+  --color-action-active: #113db2;
+  --color-action-badge: #ffffff30;
+
+  /* Тени и обводки */
+  --shadow-panel: 0 2px 5px light-dark(#192e5308, #02061724);
+  --shadow-menu: 0 12px 40px light-dark(#1e345323, #02061775);
+  --shadow-dialog: 0 22px 90px #0e20472b;
+  --shadow-control: 0 1px 2px #14213905;
+  --shadow-filter: 0 1px 3px #1c386c20, 0 0 0 1px #23458f08;
+  --shadow-search: 0 0 0 3px #3678ff1a;
+  --shadow-action: 0 2px 3px #145cea21, inset 0 1px 0 #ffffff17;
+  --shadow-action-hover: 0 4px 10px #164eeb30;
 }
+
 :root {
   font-family: var(--font-sans);
   color: var(--color-ink);
-  background: #f4f6fa;
+  background: var(--color-canvas);
   font-size: 16px;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
-  --shadow: 0 2px 4px #192e5304, 0 1px 2px #192e5304;
 }
 body {
   font-size: 0.875rem;
@@ -55,28 +122,29 @@ svg {
   flex-shrink: 0;
 }
 :focus-visible {
-  outline: 3px solid #3777f5;
+  outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
 ::selection {
-  background: #cee1ff;
+  background: var(--color-selection);
+  color: var(--color-ink);
 }
 .shell {
   width: min(1240px, 91%);
   margin-inline: auto;
 }
 .panel {
-  background: white;
+  background: var(--color-surface);
   border: 1px solid var(--color-rule);
   border-radius: 18px;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-panel);
   min-width: 0;
 }
 .payer-avatar {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #e8efff;
+  background: var(--color-accent-soft);
   color: var(--color-brand);
   display: inline-grid;
   place-items: center;
@@ -92,14 +160,14 @@ svg {
   line-height: 1.2;
   padding: 9px 14px;
   border-radius: 10px;
-  border: 1px solid #dce2eb;
-  background: white;
-  color: #35445d;
-  box-shadow: 0 1px 2px #14213905;
+  border: 1px solid var(--color-control-border);
+  background: var(--color-surface);
+  color: var(--color-body);
+  box-shadow: var(--shadow-control);
 }
 .outline-button:hover {
-  border-color: #b8c6dd;
-  background: #fafdff;
+  border-color: var(--color-control-hover);
+  background: var(--color-hover);
   color: var(--color-brand);
 }
 .icon-button {
@@ -107,12 +175,12 @@ svg {
   place-items: center;
   width: 34px;
   height: 34px;
-  color: #68778f;
+  color: var(--color-muted);
   border-radius: 8px;
   flex: none;
 }
 .icon-button:hover {
-  background: #e8eef9;
+  background: var(--color-accent-soft);
   color: var(--color-brand);
 }
 .dot {
@@ -135,19 +203,19 @@ svg {
   line-height: 1.45;
 }
 .tag-blue {
-  color: #1854cb;
-  background: #e4edff;
+  color: var(--color-link);
+  background: var(--color-accent-soft);
 }
 .tag-green {
-  color: #047351;
-  background: #dbf8ed;
+  color: var(--color-success);
+  background: var(--color-success-soft);
 }
 .tag-gold {
-  color: #975205;
-  background: #fff2d6;
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
 }
 .tag-gold .dot {
-  background: #e8930c;
+  background: var(--color-warning-dot);
 }
 @media (max-width: 760px) {
   .shell {
@@ -175,7 +243,8 @@ svg {
     margin: 9mm;
   }
   :root {
-    background: white;
+    color-scheme: light;
+    background: var(--color-white);
     font-size: 13px;
   }
   .shell {

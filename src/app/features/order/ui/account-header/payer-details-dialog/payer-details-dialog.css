@@ -3,10 +3,10 @@ dialog {
   margin: auto;
   padding: 22px 24px;
   color: inherit;
-  box-shadow: 0 22px 90px #0e20472b;
+  box-shadow: var(--shadow-dialog);
 }
 dialog::backdrop {
-  background: #07162e66;
+  background: var(--color-backdrop);
   backdrop-filter: blur(3px);
 }
 dl {

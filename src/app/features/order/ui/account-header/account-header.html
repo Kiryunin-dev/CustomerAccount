@@ -1,12 +1,26 @@
-<header>
+<header class="bg-surface border-b border-rule">
   <div class="shell flex items-center justify-between gap-2">
     <div class="flex items-center">
       <div class="brand flex items-center gap-2.5">
         <img src="brand.svg" alt="" width="34" height="36" />СнабКомплект
       </div>
-      <span class="subtitle">Кабинет покупателя</span>
+      <span class="subtitle text-muted">Кабинет покупателя</span>
     </div>
     <div class="flex items-center gap-4 md:gap-6 no-print">
+      <button
+        class="icon-button"
+        type="button"
+        aria-label="Тёмная тема"
+        [attr.aria-pressed]="dark()"
+        [title]="dark() ? 'Включить светлую тему' : 'Включить тёмную тему'"
+        (click)="toggleTheme()"
+      >
+        @if (dark()) {
+          <svg lucideSun class="dark:text-sun" [size]="20" aria-hidden="true"></svg>
+        } @else {
+          <svg lucideMoon [size]="19" aria-hidden="true"></svg>
+        }
+      </button>
       <app-scenario-switcher [scenario]="scenario()" (selected)="selected.emit($event)" />
       <button
         class="buyer flex items-center gap-2.5"

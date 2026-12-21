@@ -256,19 +256,76 @@ test('Сценарий сбрасывает поиск и фильтр, неиз
   await expect(page.locator('tbody tr:visible').filter({ hasText: '₽' })).toHaveCount(4);
 });
 
-for (const width of [390, 1440]) {
-  test(`Доступность заявки при ширине ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await openOrder(page);
-    const audit = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze();
-    const errors = audit.violations.map(({ id, nodes }) => [
-      id,
-      nodes.slice(0, 3).map((node) => [node.target, node.failureSummary]),
-    ]);
-    expect(errors).toEqual([]);
+test('После перезагрузки выбор пользователя важнее системной темы', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await openOrder(page);
+  const root = page.locator('html');
+  const toggle = page.getByRole('button', { name: 'Тёмная тема' });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.press('Space');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(root).toHaveCSS('color-scheme', 'light');
+
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(root).toHaveCSS('color-scheme', 'light');
+  await toggle.click();
+  await expect(root).toHaveCSS('color-scheme', 'dark');
+
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(root).toHaveCSS('color-scheme', 'dark');
+});
+
+test('Печать использует светлую тему и не меняет тему экрана', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await openOrder(page);
+  const root = page.locator('html');
+  await expect(root).toHaveCSS('color-scheme', 'dark');
+  await page.emulateMedia({ media: 'print' });
+  await expect(root).toHaveCSS('color-scheme', 'light');
+  await expect(page.getByRole('button', { name: 'Тёмная тема' })).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+  await expect(root).toHaveCSS('color-scheme', 'dark');
+});
+
+test('На узком экране тему можно сменить и при запрете локального хранилища', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Доступ запрещён', 'SecurityError');
+      },
+    });
   });
+  await openOrder(page);
+  const toggle = page.getByRole('button', { name: 'Тёмная тема' });
+  await expect(toggle).toBeInViewport({ ratio: 1 });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  const theme = colorScheme === 'dark' ? 'тёмной' : 'светлой';
+  for (const width of [390, 1440]) {
+    test(`Доступность заявки в ${theme} теме при ширине ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ colorScheme });
+      await openOrder(page);
+      await expect(page.locator('html')).toHaveCSS('color-scheme', colorScheme);
+      const audit = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      const errors = audit.violations.map(({ id, nodes }) => [
+        id,
+        nodes.slice(0, 3).map((node) => [node.target, node.failureSummary]),
+      ]);
+      expect(errors).toEqual([]);
+    });
+  }
 }
 
 for (const width of [320, 360, 390, 768, 1024, 1440]) {
@@ -280,6 +337,8 @@ for (const width of [320, 360, 390, 768, 1024, 1440]) {
     }) => {
       await openOrder(page);
       await page.evaluate(() => document.fonts.ready);
+      const brand = page.locator('header .brand');
+      expect(await brand.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
       const row = page.locator('table tbody tr').first();
       await expect(row).toContainText('Труба НПВХ для наружной канализации SN4 Ду110, 3 м');
       await expect(row).toContainText('Труба ПВХ Sinikon DN110×3,2 SN4, 3000 мм');

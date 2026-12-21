@@ -17,7 +17,7 @@
   width: min(300px, calc(100vw - 32px));
   padding: 10px;
   z-index: 5;
-  box-shadow: 0 12px 40px #1e345323;
+  box-shadow: var(--shadow-menu);
 }
 .scenario-menu h2 {
   margin: 8px 10px 4px;
@@ -38,11 +38,11 @@
   padding: 11px 12px;
 }
 .scenario-menu button:hover {
-  background: #f4f6fb;
+  background: var(--color-hover);
 }
 .scenario-menu button[aria-pressed='true'] {
-  background: #eaf1ff;
-  color: #154ec7;
+  background: var(--color-accent-soft);
+  color: var(--color-link);
 }
 @media (max-width: 800px) {
   :host {
@@ -68,8 +68,16 @@
     right: -45px;
   }
 }
-@media (max-width: 365px) {
+@media (max-width: 380px) {
+  .scenario-menu {
+    right: -39px;
+  }
   .outline-button svg:first-child {
+    display: none;
+  }
+}
+@media (max-width: 340px) {
+  .outline-button svg:last-child {
     display: none;
   }
 }
