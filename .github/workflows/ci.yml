@@ -57,3 +57,50 @@ jobs:
         run: npm run e2e
       - if: failure()
         run: docker logs customer-account
+
+  layero:
+    needs: [verify, container]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Kiryunin-dev/CustomerAccount'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Railway ждёт итог всего workflow. Сбой второго хостинга не должен блокировать Railway.
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Skip outdated commits on rerun
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [ "$latest" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::The main branch has moved on. Skipping the old revision."
+          fi
+      - name: Create the Layero project from the tested revision
+        if: steps.revision.outputs.current == 'true'
+        id: deploy
+        shell: bash
+        env:
+          LAYERO_TOKEN: ${{ secrets.LAYERO_TOKEN }}
+          LAYERO_NO_UPDATE_CHECK: '1'
+        run: |
+          npx --yes layero@0.11.44 deploy --yes --json --type docker \
+            --name CustomerAccount --address customeraccount | tee "$RUNNER_TEMP/layero.jsonl"
+          url=$(jq -er 'select(.event == "ready") | .url' "$RUNNER_TEMP/layero.jsonl")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "::notice::Published $url"
+      - name: Check the published API
+        if: steps.deploy.outcome == 'success'
+        shell: bash
+        env:
+          SITE: ${{ steps.deploy.outputs.url }}
+        run: |
+          curl -fsS --retry 5 --retry-all-errors --max-time 30 "${SITE%/}/health" | jq -es '.[0].status == "ready"'
+      - if: failure()
+        run: echo "::warning::Layero deployment failed. Check the layero job logs."
