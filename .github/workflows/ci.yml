@@ -82,19 +82,16 @@ jobs:
           else
             echo "::notice::The main branch has moved on. Skipping the old revision."
           fi
-      - name: Create the Layero project from the tested revision
+      - name: Deploy the tested revision to Layero
         if: steps.revision.outputs.current == 'true'
         id: deploy
-        shell: bash
-        env:
-          LAYERO_TOKEN: ${{ secrets.LAYERO_TOKEN }}
-          LAYERO_NO_UPDATE_CHECK: '1'
-        run: |
-          npx --yes layero@0.11.44 deploy --yes --json --type docker \
-            --name CustomerAccount --address customeraccount | tee "$RUNNER_TEMP/layero.jsonl"
-          url=$(jq -er 'select(.event == "ready") | .url' "$RUNNER_TEMP/layero.jsonl")
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "::notice::Published $url"
+        uses: LayeroInfra/deploy-action@e22ae1eceedfd213b9e5bd955a8f3ade8aaa52a1 # v1.1.2
+        with:
+          token: ${{ secrets.LAYERO_TOKEN }}
+          project: customeraccount
+          version: '0.11.44'
+          type: docker
+          prod: true
       - name: Check the published API
         if: steps.deploy.outcome == 'success'
         shell: bash
